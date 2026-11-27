@@ -52,8 +52,9 @@
         <a class="btn clear" href="#what">What Apollo does</a>
       </div>
     </div>
-    <figure class="media glass">
-      <img src="../assets/app/works.jpg" alt="Apollo's review of work order proposals in HeliOS" loading="eager">
+    <figure class="media glass" style="padding:0;margin:0">
+      <div class="apollo-demo" data-autoplay></div>
+      <noscript><img src="../assets/app/works.jpg" alt="Apollo's review of work order proposals in HeliOS"></noscript>
     </figure>
   </header>
 
@@ -137,6 +138,7 @@
   </div>
 </footer>
 
+<script src="../assets/apollo-demo.js" defer></script>
 <script>
 document.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;

@@ -45,7 +45,7 @@
 
 <main id="top">
   <!-- HERO -->
-  <header class="wrap hero">
+  <header class="wrap hero hero-solo">
     <div class="hero-copy">
       <span class="chip glass"><b>Solar farms</b> Data, drones, AI and O&amp;M software</span>
       <h1>Everything your solar farm needs to <span class="sun-text">find and fix lost energy</span>.</h1>
@@ -56,46 +56,91 @@
         <a class="btn clear" href="#products">See what we offer</a>
       </div>
     </div>
-    <figure class="twin glass" style="margin:0">
-      <header><span>HeliOS · the plant in 3D</span><span class="live"><i></i>Replay</span></header>
-      <video id="heroVideo" class="hero-shot" src="assets/app/ops-timelapse.mp4" poster="assets/app/ops.jpg" muted loop playsinline preload="metadata" aria-label="HeliOS replaying a day of a solar farm in 3D"></video>
-      <figcaption class="note">A day of plant data replayed in HeliOS: sun, trackers, weather and alarms.</figcaption>
-    </figure>
   </header>
 
-  <!-- PRODUCTOS -->
-  <section id="products" class="wrap">
-    <div class="head">
-      <span class="eyebrow">What we offer</span>
-      <h2>Four products. One picture of your plant.</h2>
-      <p class="lede">Use one on its own or all four together. Each one has its own page with the detail.</p>
+  <!-- PRODUCTOS: carrusel, una diapositiva grande por producto -->
+  <section id="products" class="wrap carousel" aria-roledescription="carousel" aria-label="SolarAI products">
+    <div class="car-head">
+      <div class="car-tabs" role="tablist" aria-label="Choose a product">
+        <button type="button" role="tab" aria-selected="true" aria-controls="sl-0">Data analysis</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="sl-1">TermoSolar</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="sl-2">Apollo</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="sl-3">HeliOS</button>
+      </div>
+      <div class="car-arrows">
+        <button type="button" class="car-btn" data-dir="-1" aria-label="Previous product"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="car-btn" data-dir="1" aria-label="Next product"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </div>
-    <div class="prod-grid">
-      <a class="prod glass" href="analysis/">
-        <span class="pb"><svg width="34" height="34" aria-hidden="true"><use href="#sai"/></svg><span>Data analysis</span></span>
-        <span class="tag cyan" style="justify-self:start">Service</span>
-        <p>We analyse your SCADA data and show where the plant loses energy, why, and what each loss is worth at market prices.</p>
-        <span class="more">Explore the analysis →</span>
-      </a>
-      <a class="prod glass" href="termosolar/">
-        <span class="pb"><svg width="34" height="34" aria-hidden="true"><use href="#tsol"/></svg><span>Termo<em>Solar</em></span></span>
-        <span class="tag cyan" style="justify-self:start">Thermal inspection</span>
-        <p>Upload your drone's thermal photos. TermoSolar finds every hotspot and bypass-diode fault and places it on its module on the map.</p>
-        <span class="more">Explore TermoSolar →</span>
-      </a>
-      <a class="prod glass" href="apollo/">
-        <span class="pb"><svg width="34" height="34" aria-hidden="true"><use href="#apo"/></svg><span>Apollo</span></span>
-        <span class="tag" style="justify-self:start">AI agent</span>
-        <p>The AI agent that reads your plant's data, proposes work orders, keeps stock and warranties in order and does the paperwork.</p>
-        <span class="more">Meet Apollo →</span>
-      </a>
-      <a class="prod glass" href="helios/">
-        <span class="pb"><svg width="34" height="34" aria-hidden="true"><use href="#logo"/></svg><span>Heli<em>OS</em></span></span>
-        <span class="tag" style="justify-self:start">O&amp;M platform</span>
-        <p>Your plant in 3D, replayed from SCADA: the sun's path, vegetation control, data analysis and alarms with images, in one place.</p>
-        <span class="more">Explore HeliOS →</span>
-      </a>
+
+    <div class="car-track" id="carTrack" tabindex="0">
+      <article class="slide glass" id="sl-0" role="group" aria-roledescription="slide" aria-label="1 of 4: Data analysis">
+        <div class="slide-copy">
+          <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#sai"/></svg><span>Data analysis</span></span>
+          <span class="tag cyan">Service</span>
+          <h2>Every loss located, explained and valued.</h2>
+          <p>Send us your SCADA exports. We model what every block should produce and show where the plant loses energy, why, and what each loss is worth at market prices.</p>
+          <ul class="ticks">
+            <li><span>Expected against actual energy, block by block</span></li>
+            <li><span>Inverters, DC buses and trackers compared with their neighbours</span></li>
+            <li><span>A written report and a dashboard, reviewed with our analyst</span></li>
+          </ul>
+          <a class="btn solar" href="analysis/">Explore the analysis</a>
+        </div>
+        <figure class="slide-media"><img src="assets/app/analysis.jpg" alt="Analysis view comparing every inverter, DC bus and tracker with the plant median" loading="eager"></figure>
+      </article>
+
+      <article class="slide glass" id="sl-1" role="group" aria-roledescription="slide" aria-label="2 of 4: TermoSolar">
+        <div class="slide-copy">
+          <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#tsol"/></svg><span>Termo<em>Solar</em></span></span>
+          <span class="tag cyan">Thermal inspection</span>
+          <h2>Every hot module, found and on the map.</h2>
+          <p>Upload your drone's thermal photos. TermoSolar finds every hotspot and bypass-diode fault and places it on its module.</p>
+          <ul class="ticks">
+            <li><span>Hotspots and bypass-diode faults, panels only</span></li>
+            <li><span>The fault list, the map (KML, GeoJSON) and a PDF report</span></li>
+            <li><span>Checked by our analyst before delivery</span></li>
+          </ul>
+          <a class="btn solar" href="termosolar/">Explore TermoSolar</a>
+        </div>
+        <figure class="slide-media"><img src="assets/termosolar/app-labeller.jpg" alt="TermoSolar app: a thermal photo with bypass-diode and hotspot faults detected, and the list of faults with their confidence" loading="lazy">
+          <figcaption class="note credit">Thermal images: Roboflow Universe datasets, CC BY 4.0; processed by TermoSolar. Fictitious location.</figcaption></figure>
+      </article>
+
+      <article class="slide glass" id="sl-2" role="group" aria-roledescription="slide" aria-label="3 of 4: Apollo">
+        <div class="slide-copy">
+          <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#apo"/></svg><span>Apollo</span></span>
+          <span class="tag">AI agent</span>
+          <h2>The AI agent that does the paperwork.</h2>
+          <p>Apollo reads your plant's data, proposes work orders, keeps stock and warranties in order and answers with figures, by text or voice. It proposes; your team decides.</p>
+          <ul class="ticks">
+            <li><span>From alarm to proposed, assigned work order</span></li>
+            <li><span>Stock and warranty claims that follow each job</span></li>
+            <li><span>Work orders closed by voice from the field</span></li>
+          </ul>
+          <a class="btn solar" href="apollo/">Meet Apollo</a>
+        </div>
+        <figure class="slide-media"><div class="apollo-demo" data-autoplay></div></figure>
+      </article>
+
+      <article class="slide glass" id="sl-3" role="group" aria-roledescription="slide" aria-label="4 of 4: HeliOS">
+        <div class="slide-copy">
+          <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#logo"/></svg><span>Heli<em>OS</em></span></span>
+          <span class="tag">O&amp;M platform</span>
+          <h2>Your plant in 3D, replayed from SCADA.</h2>
+          <p>See how the plant behaves and where the sun is, with vegetation control, data analysis and alarms with images, on the desk and on the phone.</p>
+          <ul class="ticks">
+            <li><span>3D digital twin with satellite clouds</span></li>
+            <li><span>Work orders, inventory and warranties</span></li>
+            <li><span>Vegetation control and a field app</span></li>
+          </ul>
+          <a class="btn solar" href="helios/">Explore HeliOS</a>
+        </div>
+        <figure class="slide-media"><video id="heliosVideo" src="assets/app/ops-timelapse.mp4" poster="assets/app/ops.jpg" muted loop playsinline preload="none" aria-label="HeliOS replaying a day of a solar farm in 3D"></video></figure>
+      </article>
     </div>
+
+    <div class="car-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   </section>
 
   <!-- CÓMO ENCAJAN -->
@@ -169,6 +214,7 @@
   </div>
 </footer>
 
+<script src="assets/apollo-demo.js" defer></script>
 <script>
 /* Reflejo del cristal: sigue al puntero (solo con ratón) */
 document.addEventListener('pointermove', e => {
@@ -180,11 +226,52 @@ document.addEventListener('pointermove', e => {
   g.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }, { passive: true });
 
-/* Vídeo de la cabecera: solo se reproduce a la vista y sin «reducir movimiento» */
+/* Carrusel de productos: la pista se desplaza con scroll-snap (deslizar con el dedo funciona solo);
+   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 7 s, que se detiene
+   al pasar el ratón, al tocar, con el foco dentro o con «reducir movimiento». */
 (() => {
-  const v = document.getElementById('heroVideo');
-  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  new IntersectionObserver(es => es[0].isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(v);
+  const track = document.getElementById('carTrack');
+  if (!track) return;
+  const slides = [...track.querySelectorAll('.slide')], tabs = [...document.querySelectorAll('.car-tabs [role=tab]')];
+  const dots = [...document.querySelectorAll('.car-dots i')], video = document.getElementById('heliosVideo');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, timer = null, held = false, visible = false;
+
+  const go = (i, smooth = true) => {
+    cur = (i + slides.length) % slides.length;
+    track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: smooth && !calm ? 'smooth' : 'auto' });
+  };
+  const mark = i => {
+    cur = i;
+    tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    slides.forEach((s, k) => s.toggleAttribute('inert', k !== i));
+    if (video) (i === 3 && visible && !calm) ? video.play().catch(() => {}) : video.pause();
+  };
+  // qué diapositiva está a la vista (también cuando se desliza a mano)
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(slides.indexOf(e.target)); }), { root: track, threshold: 0.6 });
+  slides.forEach(s => io.observe(s));
+
+  document.querySelectorAll('.car-btn').forEach(b => b.addEventListener('click', () => { go(cur + +b.dataset.dir); restart(); }));
+  tabs.forEach((t, k) => t.addEventListener('click', () => { go(k); restart(); }));
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); restart(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); restart(); }
+  });
+
+  const stop = () => { clearInterval(timer); timer = null; };
+  const restart = () => { stop(); if (!calm && !held && visible) timer = setInterval(() => go(cur + 1), 7000); };
+  const hold = v => { held = v; restart(); };
+  const box = track.closest('.carousel');
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hold(false); });
+  box.addEventListener('touchstart', () => hold(true), { passive: true });   // quien toca manda: no se mueve solo
+  box.addEventListener('focusin', () => hold(true));
+  box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hold(false); });
+  // solo avanza mientras el carrusel está en pantalla
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; mark(cur); restart(); }, { threshold: 0.3 }).observe(box);
+  addEventListener('resize', () => go(cur, false));
+  mark(0);
 })();
 
 /* Formulario de presupuesto. ?product=termosolar (desde una página de producto) preselecciona el producto. */
