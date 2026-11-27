@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apollo · SolarAI Analytics</title>
-<meta name="description" content="Apollo, the AI agent for solar farms: answers with your plant's figures, proposes work orders, keeps stock and warranties in order and does the paperwork. It proposes; your team decides.">
+<meta name="description" content="Apollo, the AI agent for solar O&M: answers with your plant's figures and proposes the work orders. A person decides.">
 <meta name="theme-color" content="#05070e">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23ffe2a8'/%3E%3Cstop offset='.5' stop-color='%23ffb547'/%3E%3Cstop offset='1' stop-color='%23ff7a3d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='29' fill='url(%23g)'/%3E%3Cpath d='M32 13 L36.5 27.5 L51 32 L36.5 36.5 L32 51 L27.5 36.5 L13 32 L27.5 27.5 Z' fill='%230b1220'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23ffe2a8'/%3E%3Cstop offset='.5' stop-color='%23ffb547'/%3E%3Cstop offset='1' stop-color='%23ff7a3d'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='29'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='29' fill='url(%23g)'/%3E%3Cg clip-path='url(%23c)' fill='%230b1220'%3E%3Crect x='16' y='36' width='8' height='30' rx='2'/%3E%3Crect x='28' y='27' width='8' height='40' rx='2'/%3E%3Crect x='40' y='18' width='8' height='50' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -22,6 +22,8 @@
     <radialGradient id="hs" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#ffb547"/><stop offset="1" stop-color="#ff7a3d"/></radialGradient>
     <clipPath id="disc"><circle cx="32" cy="32" r="29"/></clipPath>
     <symbol id="sai" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="url(#hs)"/><g clip-path="url(#disc)" fill="#0b1220"><rect x="16" y="36" width="8" height="30" rx="2"/><rect x="28" y="27" width="8" height="40" rx="2"/><rect x="40" y="18" width="8" height="50" rx="2"/></g></symbol>
+    <symbol id="logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="url(#hs)"/><path clip-path="url(#disc)" d="M0 41 H14 C22 41 23 20 32 20 C41 20 42 41 50 41 H64" fill="none" stroke="#0b1220" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="tsol" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="url(#hs)"/><g fill="none" stroke="#0b1220" stroke-width="4" stroke-linecap="round"><rect x="20" y="20" width="24" height="24" rx="3"/><path d="M32 10v8M32 46v8M10 32h8M46 32h8"/></g><circle cx="32" cy="32" r="4.5" fill="#0b1220"/></symbol>
     <symbol id="apo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="url(#hs)"/><path d="M32 13 L36.5 27.5 L51 32 L36.5 36.5 L32 51 L27.5 36.5 L13 32 L27.5 27.5 Z" fill="#0b1220"/></symbol>
   </defs>
 </svg>
@@ -41,91 +43,37 @@
 </nav>
 
 <main id="top">
-  <header class="wrap p-hero">
+  <header class="wrap p-hero simple">
     <div class="hero-copy">
-      <span class="chip glass"><svg width="18" height="18" aria-hidden="true"><use href="#apo"/></svg> <b>Apollo</b> The AI agent for O&amp;M</span>
-      <h1>Apollo does the paperwork. <span class="sun-text">Your team does the work.</span></h1>
-      <p class="lede">Ask in English or Spanish, by text or by voice. Apollo reads your plant's data, proposes work orders, keeps stock and warranties in order, and explains every suggestion. It proposes; a person decides.</p>
-      <div class="ctas">
-        <a class="btn solar" href="../?product=apollo#contact">Request a quote
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="btn clear" href="#what">What Apollo does</a>
-      </div>
+      <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#apo"/></svg><span>Apollo</span></span>
+      <h1>The AI agent for your <span class="sun-text">O&amp;M team</span>.</h1>
+      <p class="lede">Ask about your plant. Apollo answers with figures and proposes the work orders. A person decides.</p>
+      <div class="ctas"><a class="btn solar" href="../?product=apollo#contact">Request a quote
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     </div>
-    <figure class="media glass" style="padding:0;margin:0">
-      <div class="apollo-demo" data-autoplay></div>
-      <noscript><img src="../assets/app/works.jpg" alt="Apollo's review of work order proposals in HeliOS"></noscript>
+    <figure class="slide-media">
+        <div class="stage stage-apollo"><div class="apollo-demo" data-autoplay></div></div>
+        <noscript><img src="../assets/app/works.jpg" alt="Apollo's review of work order proposals"></noscript>
     </figure>
   </header>
 
-  <section id="what" class="wrap">
-    <div class="head">
-      <span class="eyebrow">What Apollo does</span>
-      <h2>Four jobs that usually take the afternoon.</h2>
-      <p class="lede">Apollo reads the same data as your team: SCADA, weather, satellite, alarms, work orders and stock.</p>
-    </div>
-    <div class="ai-grid">
-      <article class="ai-card glass">
-        <img class="crop" src="../assets/app/ai-analysis.jpg" alt="Chart of an inverter stop and the energy not produced" loading="lazy">
-        <span class="tag">Analysis</span>
-        <h3>Finds the loss and puts a number on it</h3>
-        <ul><li>Detects stopped inverters, weak DC buses and trackers off setpoint</li><li>Estimates the energy not produced for each incident</li><li>Answers questions about any hour of the day, with figures</li></ul>
-      </article>
-      <article class="ai-card glass">
-        <img class="crop" src="../assets/app/ai-workorders.jpg" alt="Apollo's review of work order proposals" loading="lazy">
-        <span class="tag">Work orders</span>
-        <h3>From alarm to assigned work order</h3>
-        <ul><li>Proposes a work order for each relevant alarm</li><li>Learns from your team's decisions, and acts on its own only if you turn that on</li><li>Assigns each morning by skill, area and workload</li></ul>
-      </article>
-      <article class="ai-card glass">
-        <img class="crop" src="../assets/app/ai-inventory.jpg" alt="Inventory with stock and minimum for each part" loading="lazy">
-        <span class="tag">Inventory &amp; purchasing</span>
-        <h3>Stock that keeps itself up to date</h3>
-        <ul><li>Parts used on a work order come off stock as the technician confirms</li><li>Minimum stock and supplier for every part</li><li>Low stock tells purchasing what to reorder</li></ul>
-      </article>
-      <article class="ai-card glass">
-        <img class="crop" src="../assets/app/ai-warranty.jpg" alt="Spare parts with their warranty period" loading="lazy">
-        <span class="tag">Warranties</span>
-        <h3>No warranty claim left behind</h3>
-        <ul><li>The removed part is flagged for a claim from the work order itself</li><li>Serial number, supplier and status kept with the job</li><li>Warranty period recorded for every spare part</li></ul>
-      </article>
+  <section class="wrap">
+    <div class="feats">
+      <article class="feat glass"><b>Answers with figures</b><span>Ask about performance, alarms or the forecast, in English or Spanish.</span></article>
+      <article class="feat glass"><b>Proposes work orders</b><span>From an alarm to an assigned work order, with its parts and warranty.</span></article>
+      <article class="feat glass"><b>You decide</b><span>Nothing is saved or closed until a person presses Apply.</span></article>
     </div>
   </section>
 
   <section class="wrap">
-    <div class="head">
-      <span class="eyebrow">In the field</span>
-      <h2>Close the work order by voice.</h2>
-      <p class="lede">The technician tells Apollo what they found and which parts they used. Apollo fills in the work order and waits for the OK; stock, warranty claim and the PDF record follow.</p>
-    </div>
-    <div class="two">
-      <figure class="photo glass" style="margin:0"><img src="../assets/photos/technician-wo.jpg" alt="A technician at a solar farm holding up a phone with a work order" loading="lazy"></figure>
-      <article class="mod glass">
-        <span class="tag cyan">How it behaves</span>
-        <ul class="ticks">
-          <li><span><b>It proposes, you decide.</b> Nothing is saved or closed until a person presses Apply.</span></li>
-          <li><span><b>It shows its working.</b> Every answer comes with the figures and the data behind it.</span></li>
-          <li><span><b>It says when it doesn't know.</b> If the data isn't enough, Apollo says so.</span></li>
-          <li><span><b>It speaks your language.</b> English or Spanish, typed or spoken.</span></li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <section class="wrap">
-    <div class="head">
-      <span class="eyebrow">Where Apollo works</span>
-      <h2>Inside HeliOS and the analysis service.</h2>
-    </div>
-    <div class="lines">
-      <a class="line glass" href="../helios/"><span class="tag">HeliOS</span><b>In your O&amp;M platform</b><span>Apollo runs inside HeliOS, next to the 3D plant, the work orders and the stock.</span></a>
-      <a class="line glass" href="../analysis/"><span class="tag cyan">Data analysis</span><b>Ask the analysis a question</b><span>Apollo has read your plant's full analysis and answers with its figures.</span></a>
-    </div>
+    <figure class="wide glass">
+      <img src="../assets/photos/technician-wo.jpg" alt="A technician at a solar farm holding up a phone with a work order" loading="lazy">
+    </figure>
   </section>
 
   <section class="wrap">
     <div class="quote glass">
-      <div><h2>Put Apollo to work on your plant.</h2><p>Tell us about your team and your plant. We'll reply within 2 business days with a quote.</p></div>
+      <div><h2>Get a quote for Apollo.</h2><p>We'll reply within 2 business days.</p></div>
       <a class="btn solar" href="../?product=apollo#contact">Request a quote</a>
     </div>
   </section>
@@ -134,7 +82,7 @@
 <footer class="wrap">
   <div class="bar">
     <a class="brand" href="../"><svg width="26" height="26" aria-hidden="true"><use href="#sai"/></svg><span>SolarAI<small>Analytics</small></span></a>
-    <span>© 2026 SolarAI Analytics. Apollo is a product of SolarAI Analytics.</span>
+    <span>© 2026 SolarAI Analytics. TermoSolar, Apollo and HeliOS are products of SolarAI Analytics.</span>
   </div>
 </footer>
 
@@ -148,6 +96,8 @@ document.addEventListener('pointermove', e => {
   g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
   g.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }, { passive: true });
+const v = document.getElementById('heliosVideo');
+if (v && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
 </script>
 </body>
 </html>
