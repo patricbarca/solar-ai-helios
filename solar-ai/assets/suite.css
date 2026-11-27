@@ -186,3 +186,6 @@
 /* HeliOS: zoom a la escena 3D para que no se vean los paneles pequeños de los lados */
 #sl-3 .stage video{transform:scale(1.42);transform-origin:52% 42%}
 @media (max-width:560px){.stage.viz{height:470px}.viz .curve{height:190px}.stage-bar{flex-direction:column;align-items:flex-start;gap:2px}.viz .callout{top:96px}}
+/* Versión simple: solo la curva en el gráfico del análisis */
+.viz{grid-template-rows:auto auto 1fr}
+@media (max-width:560px){.stage.viz{height:320px}.viz .curve{height:100%}}

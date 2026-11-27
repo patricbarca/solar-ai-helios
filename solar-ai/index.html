@@ -47,13 +47,11 @@
   <!-- HERO -->
   <header class="wrap hero hero-solo">
     <div class="hero-copy">
-      <span class="chip glass"><b>Solar farms</b> Data, drones, AI and O&amp;M software</span>
       <h1>Everything your solar farm needs to <span class="sun-text">find and fix lost energy</span>.</h1>
-      <p class="lede">SolarAI Analytics brings together the data analysis, the thermal inspection, the AI and the software an O&amp;M team needs: from the first sign of a fault to the closed work order.</p>
+      <p class="lede">Data analysis, thermal inspection, an AI agent and O&amp;M software for utility-scale solar.</p>
       <div class="ctas">
         <a class="btn solar" href="#contact">Request a quote
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="btn clear" href="#products">See what we offer</a>
       </div>
     </div>
   </header>
@@ -77,15 +75,9 @@
       <article class="slide glass" id="sl-0" role="group" aria-roledescription="slide" aria-label="1 of 4: Data analysis">
         <div class="slide-copy">
           <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#sai"/></svg><span>Data analysis</span></span>
-          <span class="tag cyan">Service</span>
-          <h2>Every loss located, explained and valued.</h2>
-          <p>Send us your SCADA exports. We model what every block should produce and show where the plant loses energy, why, and what each loss is worth at market prices.</p>
-          <ul class="ticks">
-            <li><span>Expected against actual energy, block by block</span></li>
-            <li><span>Inverters, DC buses and trackers compared with their neighbours</span></li>
-            <li><span>A written report and a dashboard, reviewed with our analyst</span></li>
-          </ul>
-          <a class="btn solar" href="analysis/">Explore the analysis</a>
+          <h2>Every loss located and valued.</h2>
+          <p>Send us your SCADA data. We show where the plant loses energy and what it costs.</p>
+          <a class="btn solar" href="analysis/">Learn more</a>
         </div>
         <figure class="slide-media">
           <div class="stage viz">
@@ -102,13 +94,6 @@
   <g class="ticks"><text x="78.6" y="235">06:00</text><text x="194.3" y="235">09:00</text><text x="310.0" y="235">12:00</text><text x="425.7" y="235">15:00</text><text x="541.4" y="235">18:00</text></g>
 </svg>
             <div class="callout" style="left:51.7%">Inverter stop · 11:00–13:00</div>
-            <div class="causes">
-              <span class="ttl">Where the energy went</span>
-              <div><span>Inverter stops</span><i style="--w:46%"></i><b>46%</b></div>
-              <div><span>Trackers off setpoint</span><i style="--w:27%"></i><b>27%</b></div>
-              <div><span>Soiling</span><i style="--w:17%"></i><b>17%</b></div>
-              <div><span>Grid limit</span><i style="--w:10%"></i><b>10%</b></div>
-            </div>
           </div>
         </figure>
       </article>
@@ -116,29 +101,14 @@
       <article class="slide glass" id="sl-1" role="group" aria-roledescription="slide" aria-label="2 of 4: TermoSolar">
         <div class="slide-copy">
           <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#tsol"/></svg><span>Termo<em>Solar</em></span></span>
-          <span class="tag cyan">Thermal inspection</span>
-          <h2>Every hot module, found and on the map.</h2>
-          <p>Upload your drone's thermal photos. TermoSolar finds every hotspot and bypass-diode fault and places it on its module.</p>
-          <ul class="ticks">
-            <li><span>Hotspots and bypass-diode faults, panels only</span></li>
-            <li><span>The fault list, the map (KML, GeoJSON) and a PDF report</span></li>
-            <li><span>Checked by our analyst before delivery</span></li>
-          </ul>
-          <a class="btn solar" href="termosolar/">Explore TermoSolar</a>
+          <h2>Every hot module, on the map.</h2>
+          <p>Upload your drone's thermal photos. We find the faults and place each one on its module.</p>
+          <a class="btn solar" href="termosolar/">Learn more</a>
         </div>
         <figure class="slide-media">
           <div class="stage">
             <img src="assets/termosolar/thermal-faults.jpg" alt="Thermal drone photo of solar panels with five bypass-diode faults and one hotspot boxed by TermoSolar" loading="lazy">
-            <div class="float faults">
-              <b>6 faults found</b>
-              <ul>
-                <li><i class="d"></i>Bypass diode<span>84%</span></li>
-                <li><i class="d"></i>Bypass diode<span>82%</span></li>
-                <li><i class="d"></i>Bypass diode<span>81%</span></li>
-                <li><i class="h"></i>Hotspot<span>68%</span></li>
-              </ul>
-              <small>+2 more · each one placed on its module</small>
-            </div>
+            <div class="float pill"><i></i>6 faults found · 5 bypass diodes, 1 hotspot</div>
           </div>
           <figcaption class="note credit">Thermal image: Roboflow Universe datasets, CC BY 4.0; processed by TermoSolar.</figcaption>
         </figure>
@@ -147,15 +117,9 @@
       <article class="slide glass" id="sl-2" role="group" aria-roledescription="slide" aria-label="3 of 4: Apollo">
         <div class="slide-copy">
           <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#apo"/></svg><span>Apollo</span></span>
-          <span class="tag">AI agent</span>
-          <h2>The AI agent that does the paperwork.</h2>
-          <p>Apollo reads your plant's data, proposes work orders, keeps stock and warranties in order and answers with figures, by text or voice. It proposes; your team decides.</p>
-          <ul class="ticks">
-            <li><span>From alarm to proposed, assigned work order</span></li>
-            <li><span>Stock and warranty claims that follow each job</span></li>
-            <li><span>Work orders closed by voice from the field</span></li>
-          </ul>
-          <a class="btn solar" href="apollo/">Meet Apollo</a>
+          <h2>The AI agent for your O&amp;M team.</h2>
+          <p>Ask about your plant. Apollo answers with figures and proposes the work orders.</p>
+          <a class="btn solar" href="apollo/">Learn more</a>
         </div>
         <figure class="slide-media"><div class="stage stage-apollo"><div class="apollo-demo" data-autoplay></div></div></figure>
       </article>
@@ -163,15 +127,9 @@
       <article class="slide glass" id="sl-3" role="group" aria-roledescription="slide" aria-label="4 of 4: HeliOS">
         <div class="slide-copy">
           <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#logo"/></svg><span>Heli<em>OS</em></span></span>
-          <span class="tag">O&amp;M platform</span>
-          <h2>Your plant in 3D, replayed from SCADA.</h2>
-          <p>See how the plant behaves and where the sun is, with vegetation control, data analysis and alarms with images, on the desk and on the phone.</p>
-          <ul class="ticks">
-            <li><span>3D digital twin with satellite clouds</span></li>
-            <li><span>Work orders, inventory and warranties</span></li>
-            <li><span>Vegetation control and a field app</span></li>
-          </ul>
-          <a class="btn solar" href="helios/">Explore HeliOS</a>
+          <h2>Your plant in 3D.</h2>
+          <p>See how the plant behaves, its alarms and its work orders, on the desk and on the phone.</p>
+          <a class="btn solar" href="helios/">Learn more</a>
         </div>
         <figure class="slide-media">
           <div class="stage">
@@ -185,20 +143,6 @@
     <div class="car-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   </section>
 
-  <!-- CÓMO ENCAJAN -->
-  <section id="how" class="wrap">
-    <div class="head">
-      <span class="eyebrow">How it fits together</span>
-      <h2>From the first sign of a fault to the closed work order.</h2>
-    </div>
-    <ol class="flow glass">
-      <li><span class="who">Data analysis</span><b>Find the loss</b><span>SCADA data shows which block, inverter or tracker is underperforming and what it costs.</span></li>
-      <li><span class="who">TermoSolar</span><b>See the fault</b><span>A thermal flight shows the hotspot or failed diode on the exact module.</span></li>
-      <li><span class="who">Apollo</span><b>Turn it into a job</b><span>Apollo proposes the work order with its parts and warranty, and waits for your OK.</span></li>
-      <li><span class="who">HeliOS</span><b>Fix it and follow it</b><span>The team sees the job on the 3D map and on the phone, and closes it from the field.</span></li>
-    </ol>
-  </section>
-
   <!-- CONTACTO / PRESUPUESTO -->
   <section id="contact" class="wrap">
     <div class="contact glass">
@@ -206,10 +150,7 @@
       <div class="contact-copy">
         <span class="eyebrow">Request a quote</span>
         <h2>Tell us about your plant.</h2>
-        <p class="lede">Tell us what you need and the size of the plant. We'll reply within 2 business days with a quote.</p>
-        <div class="contact-list">
-          <div><span>Email</span><b>hello@solarai.com.au</b></div>
-        </div>
+        <p class="lede">We'll reply within 2 business days.</p>
       </div>
       <!-- Las solicitudes llegan a hello@solarai.com.au vía FormSubmit (la primera dispara un correo de activación) -->
       <form id="quote" novalidate data-endpoint="https://formsubmit.co/ajax/hello@solarai.com.au">
@@ -218,9 +159,8 @@
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div class="row">
           <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
-          <label for="f-company">Company<input id="f-company" name="company" autocomplete="organization" required></label>
+          <label for="f-email">Work email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
         </div>
-        <label for="f-email">Work email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
         <label for="f-interest">Quote for
           <select id="f-interest" name="interest">
             <option value="analysis">Data analysis</option>
@@ -229,16 +169,6 @@
             <option value="helios">HeliOS (O&amp;M platform)</option>
             <option value="all" selected>Several of them / not sure yet</option>
           </select></label>
-        <div class="row">
-          <label for="f-size">Plant capacity
-            <select id="f-size" name="capacity">
-              <option>Under 50 MW</option><option selected>50–150 MW</option><option>150–300 MW</option><option>Over 300 MW</option><option>Portfolio of plants</option>
-            </select></label>
-          <label for="f-role">Your role
-            <select id="f-role" name="role">
-              <option>Site manager</option><option>O&amp;M</option><option>Asset management</option><option>Engineering</option><option>Other</option>
-            </select></label>
-        </div>
         <label for="f-msg">What do you need?<textarea id="f-msg" name="message" placeholder="For example: a thermal inspection of 80 MW, or an analysis of last quarter's losses"></textarea></label>
         <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
           <button class="btn solar" type="submit">Request a quote</button>
