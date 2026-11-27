@@ -205,3 +205,26 @@
 .p-hero.simple h1{font-size:clamp(2.1rem,4vw,3.5rem)}
 #heliosVideo{transform:scale(1.42);transform-origin:52% 42%}
 .wide img{max-height:520px;object-fit:cover;object-position:50% 35%}
+
+/* Páginas de producto apiladas: título, debajo el rectángulo grande, las tres tarjetas y el presupuesto */
+.p-hero.simple{grid-template-columns:1fr;gap:clamp(22px,3vw,34px);justify-items:center}
+.p-hero.simple .hero-copy{max-width:760px;justify-items:center;text-align:center}
+.p-hero.simple .ctas{justify-content:center}
+.p-hero.simple .slide-media{width:100%}
+.p-hero.simple .stage{--sh:clamp(400px,62vh,600px)}
+.p-hero.simple .credit{text-align:center}
+@media (max-width:560px){.p-hero.simple .stage{--sh:360px}.p-hero.simple .stage.viz{height:340px}.p-hero.simple .stage-apollo{--sh:520px}}
+.slide-media .stage{aspect-ratio:auto;width:100%}
+.p-hero.simple > *{order:0 !important}
+/* Título de una línea y una sublínea pequeña antes del rectángulo */
+.p-hero.simple .hero-copy{max-width:none;gap:12px}
+.p-hero.simple h1{font-size:clamp(1.7rem,3.6vw,3.1rem);white-space:nowrap}
+.p-hero.simple .sub{margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;color:var(--mist);font-size:1.02rem}
+.p-hero.simple .sub b{color:var(--ink);font-weight:600}
+.p-hero.simple .sub b em{font-style:normal;color:var(--sun)}
+.p-hero.simple .sub b::after{content:"·";margin-left:10px;color:var(--mist);font-weight:400}
+@media (max-width:760px){.p-hero.simple h1{white-space:normal;font-size:1.75rem}.p-hero.simple .sub{font-size:.92rem}}
+.p-hero.simple .sub{display:block;text-align:center;font-size:1.05rem;color:#c2cad8}
+.p-hero.simple .sub svg{vertical-align:-5px;margin-right:6px}
+.p-hero.simple .sub b::after{margin:0 8px}
+.p-hero.simple .sub{max-width:none;width:100%}
