@@ -18,12 +18,12 @@ const TOTAL = { mwh: 1252.0, aud: 19037.9 };
 
 /* ---------- textos en español (el inglés vive en el HTML) ---------- */
 const ES = {
-  nav1: 'El análisis', nav2: 'Valor de mercado', nav3: 'Qué recibe', nav5: 'Preguntas', nav6: 'HeliOS', navCta: 'Solicitar un análisis',
+  nav1: 'El análisis', nav2: 'Valor de mercado', nav3: 'Qué recibe', nav5: 'Preguntas', nav6: 'HeliOS', navCta: 'Pedir presupuesto',
   tK: 'Nuestro producto · HeliOS', tH: 'Del análisis a la operación diaria: <em>HeliOS</em>.',
   tL: 'HeliOS es nuestra plataforma de O&M para plantas solares: la planta en 3D reproducida desde el SCADA, órdenes de trabajo, inventario y garantías, una app para los técnicos y Apollo, un asistente de IA que conoce cada seguidor.',
   tOpen: 'Conocer HeliOS', h1: 'Su planta solar pierde energía. Le mostramos dónde, por qué y <em>cuánto vale de verdad</em>.',
   lede: 'Tomamos las exportaciones SCADA de su planta, modelamos lo que debería producir cada bloque y rendimos cuentas de cada megavatio-hora perdido: qué equipo, qué día, qué causa y cuánto costó al precio de mercado de ese intervalo de cinco minutos.',
-  cta1: 'Solicitar un análisis', cta2: 'Conocer HeliOS', heroT: 'Planta demo · energía diaria', heroP: '12 ene – 10 feb',
+  cta1: 'Pedir presupuesto', cta2: 'Conocer HeliOS', heroT: 'Planta demo · energía diaria', heroP: '12 ene – 10 feb',
   lgExp: 'Esperada (planta sana, mismo clima)', lgAct: 'Exportada', hf1: 'perdidos en 28 días de datos', hf2: 'de la energía que debió producir',
   hf3v: '19,0k AUD', hf3: 'a precios de mercado AEMO', qK: 'El análisis', qH: 'Tres preguntas, respondidas con sus propios datos.', q1t: 'Modelo de planta',
   q1h: '¿Cuánto debió producir la planta?',
@@ -60,7 +60,7 @@ const ES = {
   fName: 'Nombre', fCompany: 'Empresa', fEmail: 'Correo de trabajo', fSize: 'Capacidad de la planta', fType: 'Interés', o1: 'Menos de 50 MW',
   o4: 'Más de 300 MW', o5: 'Cartera de plantas', t1: 'Diagnóstico de desempeño', t2: 'Análisis mensual', t3: 'Aún no lo sé',
   fMsg: '¿Qué le gustaría entender?', fMsgPh: 'Por ejemplo: por qué bajó nuestro PR, cuánto nos cuesta el curtailment o cómo funcionan nuestros seguidores',
-  fSend: 'Enviar consulta', foot: '© 2026 SolarAI Analytics. Las cifras de la demo son de una planta ficticia.'
+  fSend: 'Pedir presupuesto', foot: '© 2026 SolarAI Analytics. Las cifras de la demo son de una planta ficticia.'
 };
 // textos que solo usa el script
 const T = {
