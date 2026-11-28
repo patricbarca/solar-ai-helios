@@ -11,7 +11,7 @@
     { tab: 'Trackers', cap: 'Every tracker follows the sun', dur: 7000, a: [0.72, 2.4] },
     { tab: 'Map', cap: 'Map · generation by block', dur: 7000, a: [1.3, 1.75] },
     { tab: 'Analysis', cap: 'Analysis · deviation of every inverter, combiner box and tracker', dur: 11000, a: [0.3, 2.85] },
-    { tab: 'Vegetation', cap: 'Vegetation control · mowing run, line by line between the trackers', dur: 10000, a: [0.6, 1.9] },
+    { tab: 'Vegetation', cap: 'Vegetation control · mowing run, line by line between the trackers', dur: 15000, a: [0.6, 1.9] },
     { tab: 'Inventory', cap: 'Inventory · spare parts by store, used by work orders, reordered in time', dur: 9000, a: [1.5, 1.5] },
   ];
   // Vegetación (inventado): crecimiento por bloque en 6 semanas (cm); 30 cm empieza a dar sombra al borde de los módulos
@@ -25,7 +25,9 @@
     { bi: 2, l0: 2, l1: 6.4, machine: 'Mower M2', when: 'Wed' },
     { bi: 0, l0: 0, l1: 0, machine: 'Tractor T1', when: 'Next' },
   ];
-  const RUN = { n: 3, started: 'Monday', prev: 'Run 2 took 8 days' };
+  const RUN = { n: 3, started: 'Monday', today: 'Thursday', prev: 'Run 2 took 8 days' };
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const VW = 0.6;   // parte de la toma de vegetación con las máquinas trabajando; el resto es el resumen de la pasada
   // línea k de un bloque: x del pasillo; la máquina la recorre en zigzag (pares de sur a norte, impares al revés)
   const lineX = (b, k) => b.cx - HALF_W + PITCH * (k + 1);
   const lineAt = (b, l) => {
@@ -283,8 +285,9 @@
       return { pos: [x, 6.2, z], tgt: [x + Math.sin(yaw) * 50, 6.2 + Math.tan(pitch) * 50, z - Math.cos(yaw) * 50], fov: aspect < 1.2 ? 76 : 66 };
     }
     if (k === 4) {                           // mapa de la planta para seguir el corte del día
-      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(78 / t, 90 / (t * aspect)) * 1.08;
-      return { pos: [4 - u * 8, h, h * 0.32 + 8], tgt: [0, 0, 8], fov };
+      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), up = ease(clamp((u - VW) / 0.15, 0, 1));
+      const h = Math.max(78 / t, 90 / (t * aspect)) * (1.08 + 0.3 * up);
+      return { pos: [(4 - Math.min(u, VW) / VW * 8) * (1 - up), h, h * (0.32 - 0.2 * up) + 8], tgt: [0, 0, 8], fov };
     }
     if (k === 5) {                           // vuelta lenta alrededor de los contenedores de repuestos
       const ang = 1.2 + u * 0.5, r = (30 - u * 4) * (aspect < 1.2 ? 1.5 : 1);
@@ -367,6 +370,20 @@
     const vlog = el('div', 'hd-vlog'); veg.append(vlog);
     const vleg = el('div', 'hd-leg'); [['today', 'Done today'], ['old', 'Earlier this run'], ['pend', 'To do']].forEach(([c, tx]) => vleg.append(el('span', c, tx)));
     veg.append(vleg, el('small', null, RUN.prev + ' · the next run starts when all 44 lines are done · Example · made-up data'));
+    // resumen de la pasada: indicador general sobre el mapa completo
+    const vsum = el('div', 'hd-side hd-vsum');
+    vsum.append(el('span', 'hd-ana-t', 'Mowing run ' + RUN.n + ' · whole plant'));
+    const gauge = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); gauge.setAttribute('viewBox', '0 0 120 120'); gauge.setAttribute('class', 'hd-gauge'); gauge.setAttribute('aria-hidden', 'true');
+    const gBg = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), gFg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    [gBg, gFg].forEach(c => { c.setAttribute('cx', 60); c.setAttribute('cy', 60); c.setAttribute('r', 50); });
+    gBg.setAttribute('class', 'bg'); gFg.setAttribute('class', 'fg'); gauge.append(gBg, gFg);
+    const gWrap = el('div', 'hd-gwrap'); const gPct = el('b'); const gSub = el('span'); const gTxt = el('div'); gTxt.append(gPct, gSub); gWrap.append(gauge, gTxt);
+    const sLeft = el('div', 'hd-ana-row'), sLeftB = el('b'); sLeft.append(el('span', null, 'Lines left'), sLeftB);
+    const sPace = el('div', 'hd-ana-row'), sPaceB = el('b'); sPace.append(el('span', null, 'Pace today'), sPaceB);
+    const sEta = el('div', 'hd-ana-row'), sEtaB = el('b'); sEta.append(el('span', null, 'Run finishes'), sEtaB);
+    const sBlocks = el('div', 'hd-sblocks');
+    const sb = VEG.map(v => { const r = el('div'); const bar = el('i'); const tr = el('span', 'hd-vtrack'); tr.append(bar); const pc = el('b'); r.append(el('span', null, 'B' + BLOCKS[v.bi].id), tr, pc); sBlocks.append(r); return { bar, pc }; });
+    vsum.append(gWrap, sLeft, sPace, sEta, sBlocks, el('small', null, 'Then run ' + (RUN.n + 1) + ' starts again from block 04 · Example · made-up data'));
     // inventario: tabla de repuestos y una orden que los consume
     const inv = el('div', 'hd-side hd-inv');
     inv.append(el('span', 'hd-ana-t', 'Spare parts · Stores A and B'));
@@ -376,7 +393,7 @@
     inv.append(tb, iwo, el('small', null, 'Example · made-up data'));
     const slabels = Object.entries(stores).map(([k2, pos]) => { const l = el('div', 'hd-label hd-sl'); l.append(el('span', null, 'Store ' + k2), el('b', null, k2 === 'A' ? 'Electrical' : 'Mechanical')); return { l, pos }; });
     const dip = el('div', 'hd-dip');
-    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, ...AL.map(o => o.l), ana, ...vlabels, ...mlabels, veg, inv, ...slabels.map(s => s.l), dip);
+    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, ...AL.map(o => o.l), ana, ...vlabels, ...mlabels, veg, vsum, inv, ...slabels.map(s => s.l), dip);
     fallback && fallback.remove();
 
     let shot = 0, t0 = performance.now(), running = false, raf = 0, W = 1, H = 1, ox = 0, oy = 0;
@@ -413,6 +430,9 @@
       const u = clamp(el_ / SHOTS[shot].dur, 0, 1), S = SHOTS[shot];
       const a = lerp(S.a[0], S.a[1], shot === 1 ? ease(u) : u);
       setSun(a);
+      // vegetación: primero las máquinas trabajando (uw), luego el resumen de la pasada sobre el mapa completo
+      const vegSum = shot === 4 && u >= VW, uw = shot === 4 ? Math.min(1, u / VW) : u;
+      sidePanel[4] = vegSum ? vsum : veg; root.classList.toggle('vsum', vegSum);
       // si la toma tiene panel, la escena se centra en el espacio que queda libre (a la izquierda o arriba)
       const pEl = sidePanel[shot];
       ox = 0; oy = 0;
@@ -465,12 +485,12 @@
       }
       // vegetación: avanza el día de corte (07:00 -> 15:00) y se van completando líneas
       const onVeg = shot === 4;
-      setLines(onVeg, u);
+      setLines(onVeg, uw);
       if (onVeg) {
         const hourAt = uu => clock(0.3 + uu * 1.8);
         let tot = 0, blocks = 0; const log = [];
         VEG.forEach((v, i) => {
-          const l = v.l0 + (v.l1 - v.l0) * u, n = Math.floor(l), fin = n >= LINES, run = v.l1 > v.l0 && !fin;
+          const l = v.l0 + (v.l1 - v.l0) * uw, n = Math.floor(l), fin = n >= LINES, run = v.l1 > v.l0 && !fin && !vegSum;
           tot += n; if (fin) blocks++;
           // hora a la que se terminó cada línea de hoy
           for (let k = Math.floor(v.l0); k < n; k++) { const uk = (k + 1 - v.l0) / (v.l1 - v.l0); log.push({ t: uk, txt: 'B' + BLOCKS[v.bi].id + ' · line ' + (k + 1) + ' · ' + hourAt(uk) + ' · ' + v.machine.split(' ')[1] }); }
@@ -478,16 +498,26 @@
           const row = vrows[i]; row.r.dataset.s = s;
           row.st.textContent = n + ' / ' + LINES;
           row.sub.textContent = fin ? v.machine + ' · done ' + (v.l1 > v.l0 ? 'today ' + hourAt((LINES - v.l0) / (v.l1 - v.l0)) : v.when) : run ? v.machine + ' · line ' + (n + 1) + ' now' : v.when === 'Next' ? 'Next · ' + v.machine : v.machine;
-          const lb = vlabels[i]; lb.dataset.s = s; lb.lastChild.textContent = n + ' / ' + LINES + ' lines';
+          const lb = vlabels[i]; lb.dataset.s = s; lb.lastChild.textContent = vegSum ? Math.round(l / LINES * 100) + ' % · ' + n + ' / ' + LINES : n + ' / ' + LINES + ' lines';
+          sb[i].bar.style.width = (l / LINES * 100) + '%'; sb[i].pc.textContent = Math.round(l / LINES * 100) + ' %';
           lb.style.display = run ? 'none' : '';     // mientras la máquina trabaja, su etiqueta ya dice el avance
           V.set(BLOCKS[v.bi].cx, 3, BLOCKS[v.bi].cz).project(camera); place(lb, V);
         });
         vtotB.textContent = tot + ' / ' + LINES * VEG.length; vtotBar.style.width = (tot / (LINES * VEG.length) * 100) + '%';
         vblkB.textContent = blocks + ' / ' + VEG.length;
+        // indicador general: % de la pasada, líneas que faltan, ritmo de hoy y día estimado de término
+        const all = LINES * VEG.length, pct = tot / all, today = VEG.reduce((s2, v) => s2 + (v.l1 - v.l0), 0);
+        gFg.style.strokeDashoffset = String(314.16 * (1 - pct));
+        gPct.textContent = Math.round(pct * 100) + ' %'; gSub.textContent = tot + ' of ' + all + ' lines';
+        sLeftB.textContent = String(all - tot);
+        sPaceB.textContent = today.toFixed(1) + ' lines / day';
+        const daysLeft = Math.ceil((all - tot) / Math.max(1, today));
+        sEtaB.textContent = DAYS[(DAYS.indexOf(RUN.today) + daysLeft) % 7] + ' (' + daysLeft + (daysLeft === 1 ? ' day)' : ' days)');
         log.sort((x, y) => y.t - x.t);
         vlog.textContent = ''; log.slice(0, 2).forEach(e => vlog.append(el('span', null, '✓ ' + e.txt)));
         machinePos().forEach((m, i) => {
-          const l = mlabels[i], ll = m.v.l0 + (m.v.l1 - m.v.l0) * u;
+          const l = mlabels[i], ll = m.v.l0 + (m.v.l1 - m.v.l0) * uw;
+          l.style.display = vegSum ? 'none' : '';
           l.lastChild.textContent = 'Line ' + Math.min(LINES, Math.floor(ll) + 1) + ' · ' + Math.round((ll % 1) * 100) + ' %';
           V.copy(m.p).project(camera); place(l, V);
         });
@@ -504,7 +534,7 @@
         iwoT.textContent = u > 0.7 ? 'Reorder suggested: IGBT module, inverter fan, fuse 15 A' : 'Stock updated on close';
         slabels.forEach(s => { V.copy(s.pos).project(camera); place(s.l, V); });
       }
-      clk.textContent = onVeg ? clock(0.3 + u * 1.8) : clock(a);
+      clk.textContent = onVeg ? (vegSum ? 'Run ' + RUN.n : clock(0.3 + uw * 1.8)) : clock(a);
       progI.style.width = (u * 100) + '%';
       dip.style.opacity = still || calm ? 0 : String(clamp(1 - Math.min(el_, S.dur - el_) / 260, 0, 1));
       renderer.render(scene, camera);

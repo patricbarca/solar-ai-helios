@@ -574,3 +574,24 @@
 .hd-vl[data-s=todo]{box-shadow:inset 3px 0 0 #d8c48e}.hd-vl[data-s=todo] b{color:#e7d9a8}
 @media (max-width:560px){.hd-vlog,.hd-veg .hd-leg{display:none}}
 @media (max-width:560px){.hd-veg .hd-ana-row{flex-direction:row;justify-content:space-between}.hd-veg .hd-ana-row span{font-size:.72rem;color:#fff}}
+
+/* HeliOS: resumen de la pasada de corte (mapa completo) */
+.hd-vsum{width:250px}
+.hd.veg.vsum .hd-veg{opacity:0;transform:translateY(-6px)}
+.hd.veg.vsum .hd-vsum{opacity:1;transform:none}
+.hd-gwrap{display:flex;align-items:center;gap:12px}
+.hd-gauge{width:78px;height:78px;flex:none;transform:rotate(-90deg)}
+.hd-gauge circle{fill:none;stroke-width:12}
+.hd-gauge .bg{stroke:rgba(255,255,255,.12)}
+.hd-gauge .fg{stroke:#7ee08f;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset .6s ease}
+.hd-gwrap b{display:block;font:600 1.6rem/1 var(--f-mono,monospace)}
+.hd-gwrap span{font-size:.72rem;color:rgba(255,255,255,.7)}
+.hd-sblocks{display:grid;gap:5px;margin-top:2px}
+.hd-sblocks div{display:grid;grid-template-columns:34px 1fr 40px;align-items:center;gap:8px;font-size:.7rem}
+.hd-sblocks b{font:600 .72rem var(--f-mono,monospace);text-align:right}
+.hd-sblocks .hd-vtrack i{background:#7ee08f}
+@media (max-width:560px){
+  .hd-vsum{gap:4px}.hd-gauge{width:56px;height:56px}.hd-gwrap b{font-size:1.2rem}
+  .hd-vsum .hd-sblocks,.hd-vsum small{display:none}
+  .hd-vsum .hd-ana-row{flex-direction:row;justify-content:space-between}.hd-vsum .hd-ana-row span{font-size:.72rem;color:#fff}
+}
