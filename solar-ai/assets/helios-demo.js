@@ -402,7 +402,7 @@
     const place = (l, v) => {
       const w = l.offsetWidth || 120, h = l.offsetHeight || 30;
       const x = clamp((v.x + 1) / 2 * W, w / 2 + 8, W - ox - w / 2 - 8);
-      const y = clamp((1 - v.y) / 2 * H, 52 + h / 2, H - oy - 56 - h / 2);
+      const y = clamp((1 - v.y) / 2 * H, (W < 560 ? 40 : 52) + h / 2, H - oy - (W < 560 ? 38 : 56) - h / 2);
       l.style.left = x + 'px'; l.style.top = y + 'px';
     };
     const V = new T.Vector3();

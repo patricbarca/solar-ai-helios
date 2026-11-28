@@ -595,3 +595,31 @@
   .hd-vsum .hd-sblocks,.hd-vsum small{display:none}
   .hd-vsum .hd-ana-row{flex-direction:row;justify-content:space-between}.hd-vsum .hd-ana-row span{font-size:.72rem;color:#fff}
 }
+
+/* HeliOS en teléfono: rótulos de una línea y paneles reducidos a una franja corta, para que la escena 3D se vea */
+@media (max-width:560px){
+  .hd-tabs{left:8px;top:8px;right:64px;gap:3px}.hd-tabs button{font-size:.66rem;padding:6px 8px}
+  .hd-clock{right:8px;top:8px;font-size:.66rem;padding:6px 8px}
+  .hd-cap{left:8px;right:8px;bottom:9px;padding:5px 10px;gap:6px;font-size:.68rem}
+  .hd-cap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hd-cap i{width:6px;height:6px;flex:none}
+  .hd-panel,.hd-ana,.hd-side{left:8px;right:8px;bottom:40px;padding:7px 10px;gap:3px;border-radius:12px;font-size:.68rem}
+  .hd-panel small,.hd-ana small,.hd-side small{display:none!important}
+  .hd-panel svg{height:20px}
+  .hd-ana .hd-strip{height:10px}
+  /* vegetación: solo el avance de la pasada; las máquinas y los bloques ya se ven en el mapa */
+  .hd-veg .hd-task{display:none}
+  .hd-veg{grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+  .hd-veg .hd-ana-row{gap:6px}
+  /* resumen de la pasada: anillo pequeño + término */
+  .hd-vsum{grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+  .hd-vsum .hd-gwrap{grid-row:span 3;gap:8px}.hd-gauge{width:44px;height:44px}.hd-gwrap b{font-size:1rem}.hd-gwrap span{font-size:.62rem}
+  .hd-vsum .hd-ana-row span{font-size:.64rem;color:rgba(255,255,255,.7)}.hd-vsum .hd-ana-row b{font-size:.72rem}
+  /* inventario: las tres piezas que importan hoy y el aviso de reposición */
+  .hd-inv table{font-size:.64rem}.hd-inv th{font-size:.56rem;padding-bottom:2px}.hd-inv td{padding:2px 4px}
+  .hd-inv tr:nth-child(n+4){display:none}
+  .hd-inv .hd-wo{padding:4px 8px}.hd-inv .hd-wo b{display:none}.hd-inv .hd-wo span{font-size:.64rem}
+  .hd-label{font-size:.6rem;padding:3px 6px}.hd-label b{font-size:.7rem}
+}
+@media (max-width:560px){.hd-vsum .hd-ana-row{flex-direction:row;justify-content:space-between;gap:8px;white-space:nowrap}.hd-vsum .hd-ana-row b{white-space:nowrap}.hd-vsum{row-gap:1px}}
+@media (max-width:560px){.hd-side.hd-vsum,.hd-side.hd-veg,.hd-side.hd-inv{width:auto}.hd-gwrap div{white-space:nowrap}.hd-gwrap b{font-size:1.05rem}}
