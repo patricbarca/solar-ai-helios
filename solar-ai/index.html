@@ -114,11 +114,11 @@
       <article class="slide glass" id="sl-2" role="group" aria-roledescription="slide" aria-label="3 of 4: Apollo">
         <div class="slide-copy">
           <span class="pb"><svg width="40" height="40" aria-hidden="true"><use href="#apo"/></svg><span>Apollo</span></span>
-          <h2>The AI agent for your O&amp;M team.</h2>
-          <p>Ask about your plant. Apollo answers with figures and proposes the work orders.</p>
+          <h2>From alert to technician, on its own.</h2>
+          <p>Apollo watches the plant, finds the fault, creates the work order and sends it to the nearest technician.</p>
           <a class="btn solar" href="apollo/">Learn more</a>
         </div>
-        <figure class="slide-media"><div class="stage stage-apollo"><div class="apollo-demo" data-autoplay></div></div></figure>
+        <figure class="slide-media"><div class="stage stage-flow"><div class="apollo-flow"></div></div></figure>
       </article>
 
       <article class="slide glass" id="sl-3" role="group" aria-roledescription="slide" aria-label="4 of 4: HeliOS">
@@ -180,7 +180,7 @@
   </div>
 </footer>
 
-<script src="assets/apollo-demo.js" defer></script>
+<script src="assets/apollo-flow.js" defer></script>
 <script src="assets/termosolar-demo.js" defer></script>
 <script src="assets/helios-demo.js" defer></script>
 <script>
@@ -195,7 +195,7 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 
 /* Carrusel de productos: la pista se desplaza con scroll-snap (deslizar con el dedo funciona solo);
-   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s (21 s en HeliOS, para ver sus tres tomas), que se detiene
+   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s (27 s en Apollo y 21 s en HeliOS, para ver sus animaciones enteras), que se detiene
    al pasar el ratón, al tocar, con el foco dentro o con «reducir movimiento». */
 (() => {
   const track = document.getElementById('carTrack');
@@ -228,7 +228,7 @@ document.addEventListener('pointermove', e => {
   });
 
   const stop = () => { clearTimeout(timer); timer = null; };
-  const restart = () => { stop(); if (!calm && !held && visible) timer = setTimeout(() => go(cur + 1), cur === 3 ? 21000 : 11000); };
+  const restart = () => { stop(); if (!calm && !held && visible) timer = setTimeout(() => go(cur + 1), cur === 3 ? 21000 : cur === 2 ? 27000 : 11000); };
   const hold = v => { held = v; restart(); };
   const box = track.closest('.carousel');
   box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });
