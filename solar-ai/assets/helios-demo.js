@@ -11,11 +11,27 @@
     { tab: 'Trackers', cap: 'Every tracker follows the sun', dur: 7000, a: [0.72, 2.4] },
     { tab: 'Map', cap: 'Map · generation by block', dur: 7000, a: [1.3, 1.75] },
     { tab: 'Analysis', cap: 'Analysis · deviation of every inverter, combiner box and tracker', dur: 11000, a: [0.3, 2.85] },
-    { tab: 'Vegetation', cap: 'Vegetation control · grass height by zone, mowing planned before it shades', dur: 9000, a: [1.2, 1.2] },
+    { tab: 'Vegetation', cap: 'Vegetation control · mowing run, line by line between the trackers', dur: 10000, a: [0.6, 1.9] },
     { tab: 'Inventory', cap: 'Inventory · spare parts by store, used by work orders, reordered in time', dur: 9000, a: [1.5, 1.5] },
   ];
   // Vegetación (inventado): crecimiento por bloque en 6 semanas (cm); 30 cm empieza a dar sombra al borde de los módulos
-  const VEG = [{ bi: 0, g: 18 }, { bi: 1, g: 46 }, { bi: 2, g: 31 }, { bi: 3, g: 22 }];
+  // Vegetación (inventado): el corte se mide en líneas, una por cada pasillo entre filas de trackers (11 por bloque).
+  // Una pasada (run) termina cuando están las 44 líneas de la planta; entonces empieza la siguiente.
+  // l0/l1 = líneas hechas al empezar y al terminar la toma (con decimales: la máquina va a mitad de una línea).
+  const LINES = 11;
+  const VEG = [
+    { bi: 3, l0: 11, l1: 11, machine: 'Mower M1', when: 'Mon–Tue' },
+    { bi: 1, l0: 4, l1: 9.6, machine: 'Tractor T1', when: 'Wed' },
+    { bi: 2, l0: 2, l1: 6.4, machine: 'Mower M2', when: 'Wed' },
+    { bi: 0, l0: 0, l1: 0, machine: 'Tractor T1', when: 'Next' },
+  ];
+  const RUN = { n: 3, started: 'Monday', prev: 'Run 2 took 8 days' };
+  // línea k de un bloque: x del pasillo; la máquina la recorre en zigzag (pares de sur a norte, impares al revés)
+  const lineX = (b, k) => b.cx - HALF_W + PITCH * (k + 1);
+  const lineAt = (b, l) => {
+    const k = Math.min(LINES - 1, Math.floor(l)), f = l - k, dir = k % 2 ? -1 : 1;
+    return { k, f, x: lineX(b, k), z: b.cz + dir * (HALF_D - f * HALF_D * 2), dir };
+  };
   // Inventario (inventado): stock inicial, mínimo y cuánto consume la orden de la toma
   const INV = [
     { part: 'Fuse 15 A gPV', store: 'Store A', stock: 6, min: 4, use: 2 },
@@ -206,29 +222,53 @@
       setTilt(clamp(-Math.atan2(d.x, d.y), -MAXTILT, MAXTILT));
       return d;
     }
-    // pasto: matas bajo las filas; solo se ven en la toma de vegetación y crecen según el bloque
-    const tufts = [];
-    let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    BLOCKS.forEach((b, bi) => { for (let i = 0; i < (small ? 380 : 650); i++) tufts.push({ bi, x: b.cx - HALF_W + rr() * HALF_W * 2, z: b.cz - HALF_D + rr() * HALF_D * 2, k: 0.6 + rr() * 0.8, ry: rr() * 6.28 }); });
-    const grass = new T.InstancedMesh(new T.ConeGeometry(1.15, 1, 5).translate(0, 0.5, 0), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), tufts.length);
-    grass.visible = false; scene.add(grass);
-    const GC = new T.Color(), Y = new T.Vector3(0, 1, 0), QG = new T.Quaternion(), SG = new T.Vector3();
-    const low = new T.Color(0x5f8a2e), mid = new T.Color(0x8fc23c), high = new T.Color(0xe2c94a);
-    function setGrass(on, u) {
-      grass.visible = on; if (!on) return;
-      tufts.forEach((g, i) => {
-        const cm = 6 + VEG[g.bi].g * u;                        // altura del bloque en esa semana
-        const h = Math.max(0.05, cm / 100 * g.k * 3);         // un poco exagerado para que se vea desde el dron
-        QG.setFromAxisAngle(Y, g.ry); M.compose(P.set(g.x, 0, g.z), QG, SG.set(1, h, 1)); grass.setMatrixAt(i, M);
-        GC.copy(low).lerp(cm > 30 ? high : mid, Math.min(1, cm / 45)); grass.setColorAt(i, GC);
+    // líneas de corte: una franja por pasillo; debajo el color de pendiente y encima el relleno de hecha
+    const LW = 2.6, LL = HALF_D * 2;
+    const nL = BLOCKS.length * LINES;
+    const lineGeo = new T.PlaneGeometry(LW, LL).rotateX(-Math.PI / 2);
+    const base = new T.InstancedMesh(lineGeo, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, fog: false }), nL);
+    const fill = new T.InstancedMesh(lineGeo, new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), nL);
+    base.visible = fill.visible = false; base.renderOrder = 1; fill.renderOrder = 2;
+    scene.add(base, fill);
+    const LC = { pend: new T.Color(0xd8c48e), old: new T.Color(0x2f8f4e), today: new T.Color(0x7ee08f) };
+    const SL = new T.Vector3(1, 1, 1), Q1 = new T.Quaternion();
+    BLOCKS.forEach((b, bi) => { for (let k = 0; k < LINES; k++) { const i = bi * LINES + k; M.compose(P.set(lineX(b, k), 0.06, b.cz), Q1, SL.set(1, 1, 1)); base.setMatrixAt(i, M); base.setColorAt(i, LC.pend); } });
+    base.instanceMatrix.needsUpdate = true; base.instanceColor.needsUpdate = true;
+    // máquinas: tractor naranja y cortadora verde, con su cabina
+    const mk = (color) => {
+      const g = new T.Group();
+      const body = new T.Mesh(new T.BoxGeometry(2.2, 1.2, 3.4), new T.MeshStandardMaterial({ color, roughness: 0.5 }));
+      body.position.y = 0.9; body.castShadow = true;
+      const cab = new T.Mesh(new T.BoxGeometry(1.8, 1.1, 1.6), new T.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.4 }));
+      cab.position.set(0, 2, -0.5); cab.castShadow = true;
+      const deck = new T.Mesh(new T.BoxGeometry(2.6, 0.3, 1.2), new T.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.6 }));
+      deck.position.set(0, 0.35, 2.1);
+      g.add(body, cab, deck); g.visible = false; scene.add(g); return g;
+    };
+    const running = VEG.filter(v => v.l1 > v.l0);
+    const machines = running.map(v => ({ v, g: mk(v.machine.startsWith('Tractor') ? 0xf97316 : 0x22c55e) }));
+    // u (0-1) -> líneas hechas de cada bloque; las de hoy se pintan claras y las anteriores oscuras
+    function setLines(on, u) {
+      base.visible = fill.visible = on; machines.forEach(m => { m.g.visible = on; });
+      if (!on) return;
+      VEG.forEach(v => {
+        const b = BLOCKS[v.bi], l = v.l0 + (v.l1 - v.l0) * u;
+        for (let k = 0; k < LINES; k++) {
+          const i = v.bi * LINES + k, f = clamp(l - k, 0, 1), dir = k % 2 ? -1 : 1;
+          const len = Math.max(0.001, f) * LL, z = b.cz + dir * (HALF_D - len / 2);   // el relleno crece desde donde entra la máquina
+          M.compose(P.set(lineX(b, k), 0.08, z), Q1, SL.set(1, 1, Math.max(0.001, f))); fill.setMatrixAt(i, M);
+          fill.setColorAt(i, k < Math.floor(v.l0) ? LC.old : LC.today);
+        }
       });
-      grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true;
+      fill.instanceMatrix.needsUpdate = true; fill.instanceColor.needsUpdate = true;
+      machines.forEach(m => { const pos = lineAt(BLOCKS[m.v.bi], m.v.l0 + (m.v.l1 - m.v.l0) * u); m.g.position.set(pos.x, 0, pos.z); m.g.rotation.y = pos.dir > 0 ? Math.PI : 0; });
     }
+    const machinePos = () => machines.map(m => ({ v: m.v, p: new T.Vector3(m.g.position.x, 4, m.g.position.z) }));
     // almacén de repuestos: dos contenedores junto a la subestación
     const contA = new T.MeshStandardMaterial({ color: 0x3d6f8f, roughness: 0.6, metalness: 0.3 }), contB = new T.MeshStandardMaterial({ color: 0x8f5a3d, roughness: 0.6, metalness: 0.3 });
     box(-31, -108, 12, 2.6, 2.4, contA); box(-15, -108, 12, 2.6, 2.4, contB);
     const stores = { A: new T.Vector3(-31, 3.4, -108), B: new T.Vector3(-15, 3.4, -108) };
-    return { scene, setSun, heat, setAnalysis, panels, invs, cbs, setGrass, stores };
+    return { scene, setSun, heat, setAnalysis, panels, invs, cbs, setLines, stores, machinePos };
   }
 
   function shotPose(k, u, aspect, a) {
@@ -242,21 +282,21 @@
       const b = BLOCKS[3], x = b.cx, z = b.cz + 34 - u * 22, yaw = clamp(sunDir(a).az * 0.5, -0.45, 0.45), pitch = 0.13;
       return { pos: [x, 6.2, z], tgt: [x + Math.sin(yaw) * 50, 6.2 + Math.tan(pitch) * 50, z - Math.cos(yaw) * 50], fov: aspect < 1.2 ? 76 : 66 };
     }
-    if (k === 4) {                           // dron bajo sobre el bloque 02, donde más crece el pasto
-      const b = BLOCKS[1], ang = -0.45 + u * 0.45, r = (46 - u * 8) * (aspect < 1.2 ? 1.35 : 1);
-      return { pos: [b.cx + Math.sin(ang) * r, 15 - u * 3, b.cz + Math.cos(ang) * r], tgt: [b.cx - 2, 0, b.cz - 6], fov: 52 };
+    if (k === 4) {                           // mapa de la planta para seguir el corte del día
+      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(78 / t, 90 / (t * aspect)) * 1.08;
+      return { pos: [4 - u * 8, h, h * 0.32 + 8], tgt: [0, 0, 8], fov };
     }
     if (k === 5) {                           // vuelta lenta alrededor de los contenedores de repuestos
       const ang = 1.2 + u * 0.5, r = (30 - u * 4) * (aspect < 1.2 ? 1.5 : 1);
-      return { pos: [-23 + Math.cos(ang) * r, 11, -108 + Math.sin(ang) * r], tgt: [-23 + (aspect < 1.2 ? 0 : 9), 1, -108], fov: 50 };
+      return { pos: [-23 + Math.cos(ang) * r, 11, -108 + Math.sin(ang) * r], tgt: [-23, 1, -108], fov: 50 };
     }
     if (k === 3) {
-      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(78 / t, 90 / (t * aspect)) * (aspect < 1.2 ? 1.22 : 1.22), dz = aspect < 1.2 ? 58 : 10;
+      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(78 / t, 90 / (t * aspect)) * 1.1, dz = 10;
       return { pos: [-6 + u * 12, h, h * 0.3 + dz], tgt: [0, 0, dz], fov };
     }
     // mapa casi cenital, norte arriba; en vertical la planta sube para dejar sitio al panel de abajo
-    const fov = 42, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(80 / t, 92 / (t * aspect)) * (1.08 - u * 0.06) * (aspect < 1.2 ? 1.12 : 1);
-    const dz = aspect < 1.2 ? 34 : 6;
+    const fov = 42, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(80 / t, 92 / (t * aspect)) * (1.06 - u * 0.05);
+    const dz = 6;
     return { pos: [0, h, h * 0.18 + dz], tgt: [0, 0, dz], fov };
   }
 
@@ -272,7 +312,7 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    const { scene, setSun, heat, setAnalysis, panels, invs, cbs, setGrass, stores } = buildScene(T, small);
+    const { scene, setSun, heat, setAnalysis, panels, invs, cbs, setLines, stores, machinePos } = buildScene(T, small);
     const camera = new T.PerspectiveCamera(45, 16 / 9, 0.5, 2000);
 
     // capa HTML: pestañas, hora, rótulo, etiquetas del mapa, panel de generación
@@ -313,11 +353,20 @@
     const cls = v => v == null ? 'na' : v === 0 ? 'stop' : v < 0.85 ? 'bad' : v < 0.95 ? 'warn' : 'ok';
     // vegetación: etiqueta por bloque y panel con barras y la orden de corte
     const vlabels = VEG.map(v => { const l = el('div', 'hd-label hd-vl'); l.append(el('span', null, 'Block ' + BLOCKS[v.bi].id), el('b')); return l; });
+    const mlabels = VEG.filter(v => v.l1 > v.l0).map(v => { const l = el('div', 'hd-label hd-ml'); l.append(el('span', null, v.machine), el('b')); return l; });
     const veg = el('div', 'hd-side hd-veg');
-    veg.append(el('span', 'hd-ana-t', 'Grass height · 30 cm starts to shade'));
-    const vbars = VEG.map(v => { const r = el('div', 'hd-vrow'); const bar = el('i'); const val = el('b'); const tr = el('span', 'hd-vtrack'); tr.append(bar, el('em')); r.append(el('span', null, 'Block ' + BLOCKS[v.bi].id), tr, val); veg.append(r); return { bar, val, r }; });
-    const vwo = el('div', 'hd-wo'); vwo.append(el('b', null, 'WO-1051 · Mow block 02'), el('span', null, 'Planned for Tuesday · before it shades the modules'));
-    veg.append(vwo, el('small', null, 'Example · made-up data'));
+    veg.append(el('span', 'hd-ana-t', 'Mowing run ' + RUN.n + ' · started ' + RUN.started));
+    const vtot = el('div', 'hd-vtot'); const vtotB = el('b'); const vtotBar = el('i'); const vtr = el('span', 'hd-vtrack'); vtr.append(vtotBar);
+    vtot.append(el('span', null, 'Lines'), vtr, vtotB); veg.append(vtot);
+    const vblk = el('div', 'hd-ana-row'); const vblkB = el('b'); vblk.append(el('span', null, 'Blocks complete'), vblkB); veg.append(vblk);
+    const vrows = VEG.map(v => {
+      const r = el('div', 'hd-task'); const ic = el('i'); const st = el('em'); const sub = el('span');
+      const txt = el('div'); txt.append(el('b', null, 'Block ' + BLOCKS[v.bi].id), sub);
+      r.append(ic, txt, st); veg.append(r); return { r, st, sub, v };
+    });
+    const vlog = el('div', 'hd-vlog'); veg.append(vlog);
+    const vleg = el('div', 'hd-leg'); [['today', 'Done today'], ['old', 'Earlier this run'], ['pend', 'To do']].forEach(([c, tx]) => vleg.append(el('span', c, tx)));
+    veg.append(vleg, el('small', null, RUN.prev + ' · the next run starts when all 44 lines are done · Example · made-up data'));
     // inventario: tabla de repuestos y una orden que los consume
     const inv = el('div', 'hd-side hd-inv');
     inv.append(el('span', 'hd-ana-t', 'Spare parts · Stores A and B'));
@@ -327,10 +376,18 @@
     inv.append(tb, iwo, el('small', null, 'Example · made-up data'));
     const slabels = Object.entries(stores).map(([k2, pos]) => { const l = el('div', 'hd-label hd-sl'); l.append(el('span', null, 'Store ' + k2), el('b', null, k2 === 'A' ? 'Electrical' : 'Mechanical')); return { l, pos }; });
     const dip = el('div', 'hd-dip');
-    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, ...AL.map(o => o.l), ana, ...vlabels, veg, inv, ...slabels.map(s => s.l), dip);
+    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, ...AL.map(o => o.l), ana, ...vlabels, ...mlabels, veg, inv, ...slabels.map(s => s.l), dip);
     fallback && fallback.remove();
 
-    let shot = 0, t0 = performance.now(), running = false, raf = 0, W = 1, H = 1;
+    let shot = 0, t0 = performance.now(), running = false, raf = 0, W = 1, H = 1, ox = 0, oy = 0;
+    const sidePanel = { 2: panel, 3: ana, 4: veg, 5: inv };
+    // pone una etiqueta sobre su punto 3D, dentro de la zona libre (no bajo el panel, las pestañas ni el rótulo)
+    const place = (l, v) => {
+      const w = l.offsetWidth || 120, h = l.offsetHeight || 30;
+      const x = clamp((v.x + 1) / 2 * W, w / 2 + 8, W - ox - w / 2 - 8);
+      const y = clamp((1 - v.y) / 2 * H, 52 + h / 2, H - oy - 56 - h / 2);
+      l.style.left = x + 'px'; l.style.top = y + 'px';
+    };
     const V = new T.Vector3();
     function size() {
       const r = root.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
@@ -356,9 +413,21 @@
       const u = clamp(el_ / SHOTS[shot].dur, 0, 1), S = SHOTS[shot];
       const a = lerp(S.a[0], S.a[1], shot === 1 ? ease(u) : u);
       setSun(a);
-      const p = shotPose(shot, ease(u), camera.aspect, a);
+      // si la toma tiene panel, la escena se centra en el espacio que queda libre (a la izquierda o arriba)
+      const pEl = sidePanel[shot];
+      ox = 0; oy = 0;
+      if (pEl) {
+        const rr = root.getBoundingClientRect(), pr = pEl.getBoundingClientRect();
+        if (pr.left > rr.left + rr.width * 0.35) ox = Math.max(0, rr.right - pr.left + 4);
+        else oy = Math.max(0, rr.bottom - pr.top + 4);
+      }
+      const p = shotPose(shot, ease(u), (W - ox) / Math.max(1, H - oy), a);
       camera.position.set(...p.pos); camera.lookAt(...p.tgt);
-      if (camera.fov !== p.fov) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+      if (oy) { camera.fov = 2 * Math.atan(Math.tan(p.fov / 2 * Math.PI / 180) * (H + oy) / Math.max(1, H - oy)) * 180 / Math.PI;   /* la zona libre (H - oy) abarca el ángulo de la toma */ camera.aspect = W / (H + oy); }
+      else { camera.fov = p.fov; camera.aspect = (W + ox) / H; }
+      if (ox || oy) camera.setViewOffset(W + ox, H + oy, ox, oy, W, H); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      cap.style.maxWidth = ox ? (W - ox - 22) + 'px' : '';   // el rótulo de abajo no pasa bajo el panel
       // mapa: color por generación y etiquetas
       const onMap = shot === 2;
       let total = 0;
@@ -369,10 +438,10 @@
         const l = labels[i];
         l.lastChild.textContent = mw.toFixed(1) + ' MW';
         l.classList.toggle('low', b.f < 0.8);
-        if (onMap) { V.set(b.cx, 4, b.cz).project(camera); l.style.left = ((V.x + 1) / 2 * 100) + '%'; l.style.top = ((1 - V.y) / 2 * 100) + '%'; }
+        if (onMap) { V.set(b.cx, 4, b.cz).project(camera); place(l, V); }
       });
       if (onMap) {
-        V.copy(BLOCKS[2].inv).project(camera); alarm.style.left = ((V.x + 1) / 2 * 100) + '%'; alarm.style.top = ((1 - V.y) / 2 * 100) + '%';
+        V.copy(BLOCKS[2].inv).project(camera); place(alarm, V);
         pv.textContent = total.toFixed(1) + ' MW';
         const pts = []; for (let j = 0; j <= 40; j++) { const aa = a * j / 40, v = BLOCKS.reduce((t, b) => t + blockMW(b, aa), 0); pts.push((j * 3).toFixed(1) + ',' + (34 - v / 19.5 * 32).toFixed(1)); }
         line.setAttribute('points', pts.join(' '));
@@ -385,7 +454,7 @@
           const t = o.text(a); o.l.classList.toggle('on', !!t);
           if (!t) return;
           o.l.firstChild.textContent = t[0]; o.l.lastChild.textContent = t[1]; o.l.dataset.k = t[2];
-          V.copy(o.pos).project(camera); o.l.style.left = ((V.x + 1) / 2 * 100) + '%'; o.l.style.top = ((1 - V.y) / 2 * 100) + '%';
+          V.copy(o.pos).project(camera); place(o.l, V);
         });
         nInv.textContent = invs.filter(v => v.dev != null && v.dev < 0.85).length + ' / ' + invs.length;
         nCb.textContent = cbs.filter(c => c.dev != null && c.dev < 0.85).length + ' / ' + cbs.length;
@@ -394,19 +463,34 @@
         cells.forEach((c, j) => { const h = 6 + j * 0.5 + 0.25; c.className = h <= hNow ? cls(plantDev((h - 6) / 13 * Math.PI)) : ''; });
         cur.style.left = clamp((hNow - 6) / 13 * 100, 0, 100) + '%';
       }
-      // vegetación: 6 semanas en la toma
+      // vegetación: avanza el día de corte (07:00 -> 15:00) y se van completando líneas
       const onVeg = shot === 4;
-      setGrass(onVeg, u);
+      setLines(onVeg, u);
       if (onVeg) {
+        const hourAt = uu => clock(0.3 + uu * 1.8);
+        let tot = 0, blocks = 0; const log = [];
         VEG.forEach((v, i) => {
-          const cm = Math.round(6 + v.g * u), bad = cm >= 30;
-          vbars[i].bar.style.width = Math.min(100, cm / 55 * 100) + '%'; vbars[i].val.textContent = cm + ' cm'; vbars[i].r.classList.toggle('bad', bad);
-          const l = vlabels[i]; l.lastChild.textContent = cm + ' cm' + (bad ? ' · mow' : ''); l.classList.toggle('bad', bad);
-          const b = BLOCKS[v.bi]; V.set(b.cx, 3, b.cz).project(camera);
-          const vis = V.z < 1 && Math.abs(V.x) < 0.95 && Math.abs(V.y) < 0.9; l.style.display = vis ? '' : 'none';
-          l.style.left = ((V.x + 1) / 2 * 100) + '%'; l.style.top = ((1 - V.y) / 2 * 100) + '%';
+          const l = v.l0 + (v.l1 - v.l0) * u, n = Math.floor(l), fin = n >= LINES, run = v.l1 > v.l0 && !fin;
+          tot += n; if (fin) blocks++;
+          // hora a la que se terminó cada línea de hoy
+          for (let k = Math.floor(v.l0); k < n; k++) { const uk = (k + 1 - v.l0) / (v.l1 - v.l0); log.push({ t: uk, txt: 'B' + BLOCKS[v.bi].id + ' · line ' + (k + 1) + ' · ' + hourAt(uk) + ' · ' + v.machine.split(' ')[1] }); }
+          const s = fin ? 'done' : run ? 'run' : n > 0 ? 'run' : 'todo';
+          const row = vrows[i]; row.r.dataset.s = s;
+          row.st.textContent = n + ' / ' + LINES;
+          row.sub.textContent = fin ? v.machine + ' · done ' + (v.l1 > v.l0 ? 'today ' + hourAt((LINES - v.l0) / (v.l1 - v.l0)) : v.when) : run ? v.machine + ' · line ' + (n + 1) + ' now' : v.when === 'Next' ? 'Next · ' + v.machine : v.machine;
+          const lb = vlabels[i]; lb.dataset.s = s; lb.lastChild.textContent = n + ' / ' + LINES + ' lines';
+          lb.style.display = run ? 'none' : '';     // mientras la máquina trabaja, su etiqueta ya dice el avance
+          V.set(BLOCKS[v.bi].cx, 3, BLOCKS[v.bi].cz).project(camera); place(lb, V);
         });
-        vwo.classList.toggle('on', u > 0.62);
+        vtotB.textContent = tot + ' / ' + LINES * VEG.length; vtotBar.style.width = (tot / (LINES * VEG.length) * 100) + '%';
+        vblkB.textContent = blocks + ' / ' + VEG.length;
+        log.sort((x, y) => y.t - x.t);
+        vlog.textContent = ''; log.slice(0, 2).forEach(e => vlog.append(el('span', null, '✓ ' + e.txt)));
+        machinePos().forEach((m, i) => {
+          const l = mlabels[i], ll = m.v.l0 + (m.v.l1 - m.v.l0) * u;
+          l.lastChild.textContent = 'Line ' + Math.min(LINES, Math.floor(ll) + 1) + ' · ' + Math.round((ll % 1) * 100) + ' %';
+          V.copy(m.p).project(camera); place(l, V);
+        });
       }
       // inventario: la orden consume repuestos a mitad de la toma
       const onInv = shot === 5;
@@ -418,9 +502,9 @@
         });
         iwo.classList.toggle('on', used);
         iwoT.textContent = u > 0.7 ? 'Reorder suggested: IGBT module, inverter fan, fuse 15 A' : 'Stock updated on close';
-        slabels.forEach(s => { V.copy(s.pos).project(camera); s.l.style.left = ((V.x + 1) / 2 * 100) + '%'; s.l.style.top = ((1 - V.y) / 2 * 100) + '%'; });
+        slabels.forEach(s => { V.copy(s.pos).project(camera); place(s.l, V); });
       }
-      clk.textContent = onVeg ? 'Week ' + (1 + Math.min(5, Math.floor(u * 6))) : clock(a);
+      clk.textContent = onVeg ? clock(0.3 + u * 1.8) : clock(a);
       progI.style.width = (u * 100) + '%';
       dip.style.opacity = still || calm ? 0 : String(clamp(1 - Math.min(el_, S.dur - el_) / 260, 0, 1));
       renderer.render(scene, camera);

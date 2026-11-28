@@ -241,3 +241,5 @@ body.one{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow-
   .one footer .bar{padding-right:64px;padding-left:64px}
   .qc-tease{display:none}
 }
+/* carrusel en escritorio: el texto de cada servicio arranca a la altura del borde superior de la animación */
+@media (min-width:981px){.slide-copy{align-self:start;align-content:start;padding-top:4px}}

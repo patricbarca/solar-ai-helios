@@ -538,3 +538,39 @@
   .hd-inv table th:nth-child(2),.hd-inv table td:nth-child(2){display:none}
   .hd-inv tr:nth-child(n+6){display:none}
 }
+
+/* HeliOS: plan de control de vegetación */
+.hd-veg{width:270px}
+.hd-vtot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.hd-vtot b{font:600 .8rem var(--f-mono,monospace)}
+.hd-vtot .hd-vtrack i{background:#86c05a}
+.hd-task{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04)}
+.hd-task i{width:10px;height:10px;border-radius:50%;background:#f59e0b}
+.hd-task div{display:grid;gap:1px;min-width:0}
+.hd-task b{font-size:.74rem;font-weight:600}
+.hd-task div span{font-size:.66rem;color:rgba(255,255,255,.6)}
+.hd-task em{font:600 .72rem var(--f-mono,monospace);font-style:normal;color:#fcd34d;white-space:nowrap}
+.hd-task[data-s=run] i{background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.2);animation:hdp 1.2s infinite}
+.hd-task[data-s=run] em{color:#7dd3fc}
+.hd-task[data-s=done] i{background:#22c55e}
+.hd-task[data-s=done] em{color:#86efac}
+.hd-vl[data-s=done]{box-shadow:inset 3px 0 0 #22c55e}.hd-vl[data-s=done] b{color:#86efac}
+.hd-vl[data-s=run]{box-shadow:inset 3px 0 0 #38bdf8}.hd-vl[data-s=run] b{color:#7dd3fc}
+.hd-vl[data-s=todo]{box-shadow:inset 3px 0 0 #f59e0b}.hd-vl[data-s=todo] b{color:#fcd34d}
+.hd-ml{opacity:0!important;background:rgba(15,23,42,.9)}
+.hd.veg .hd-ml{opacity:1!important}
+.hd-ml b{color:#fdba74}
+@media (max-width:560px){
+  .hd-task{padding:4px 6px}.hd-task div span{display:none}
+  .hd-veg small{display:none}
+}
+@media (max-width:560px){.hd-vl{display:none!important}.hd-ml span{display:none}.hd-ml{padding:3px 7px}}
+
+/* HeliOS: vegetación por líneas y pasadas */
+.hd-vlog{display:grid;gap:2px;font:500 .66rem var(--f-mono,monospace);color:#86efac}
+.hd-vlog:empty{display:none}
+.hd-leg .today::before{background:#7ee08f}.hd-leg .old::before{background:#2f8f4e}.hd-leg .pend::before{background:#d8c48e}
+.hd-task[data-s=todo] i{background:#d8c48e}.hd-task[data-s=todo] em{color:#e7d9a8}
+.hd-vl[data-s=todo]{box-shadow:inset 3px 0 0 #d8c48e}.hd-vl[data-s=todo] b{color:#e7d9a8}
+@media (max-width:560px){.hd-vlog,.hd-veg .hd-leg{display:none}}
+@media (max-width:560px){.hd-veg .hd-ana-row{flex-direction:row;justify-content:space-between}.hd-veg .hd-ana-row span{font-size:.72rem;color:#fff}}

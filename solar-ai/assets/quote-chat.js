@@ -176,7 +176,8 @@
     // llegó con ?product=…#contact (enlaces antiguos o compartidos): abre directo
     const q = new URLSearchParams(location.search).get('product');
     if (location.hash === '#contact') open(q || '');
-    else setTimeout(() => { if (pop.hidden && document.body.contains(tease)) tease.classList.add('on'); }, 6000);
+    // la burbuja aparece un rato y se va sola, para no tapar la página
+    else setTimeout(() => { if (pop.hidden && document.body.contains(tease)) { tease.classList.add('on'); setTimeout(() => tease.classList.remove('on'), 7000); } }, 6000);
   }
   const start = widget;
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
