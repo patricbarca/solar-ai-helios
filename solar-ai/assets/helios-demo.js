@@ -10,6 +10,20 @@
     { tab: 'Drone view', cap: 'Drone view · the whole plant at sunrise', dur: 7000, a: [0.22, 0.72] },
     { tab: 'Trackers', cap: 'Every tracker follows the sun', dur: 7000, a: [0.72, 2.4] },
     { tab: 'Map', cap: 'Map · generation by block', dur: 7000, a: [1.3, 1.75] },
+    { tab: 'Analysis', cap: 'Analysis · deviation of every inverter, combiner box and tracker', dur: 11000, a: [0.3, 2.85] },
+    { tab: 'Vegetation', cap: 'Vegetation control · grass height by zone, mowing planned before it shades', dur: 9000, a: [1.2, 1.2] },
+    { tab: 'Inventory', cap: 'Inventory · spare parts by store, used by work orders, reordered in time', dur: 9000, a: [1.5, 1.5] },
+  ];
+  // Vegetación (inventado): crecimiento por bloque en 6 semanas (cm); 30 cm empieza a dar sombra al borde de los módulos
+  const VEG = [{ bi: 0, g: 18 }, { bi: 1, g: 46 }, { bi: 2, g: 31 }, { bi: 3, g: 22 }];
+  // Inventario (inventado): stock inicial, mínimo y cuánto consume la orden de la toma
+  const INV = [
+    { part: 'Fuse 15 A gPV', store: 'Store A', stock: 6, min: 4, use: 2 },
+    { part: 'IGBT module', store: 'Store A', stock: 2, min: 2, use: 1 },
+    { part: 'Tracker controller', store: 'Store A', stock: 3, min: 2, use: 0 },
+    { part: 'Inverter fan', store: 'Store B', stock: 5, min: 4, use: 2 },
+    { part: 'PV module 550 W', store: 'Store B', stock: 18, min: 10, use: 0 },
+    { part: 'MC4 connector', store: 'Store B', stock: 120, min: 50, use: 0 },
   ];
   // Planta de ejemplo: 4 bloques de 12 filas; f = rendimiento relativo (el 03 tiene un inversor parado)
   const BLOCKS = [
@@ -31,6 +45,21 @@
     const elv = (36 * Math.sin(a) + 3) * Math.PI / 180;
     return { x: Math.cos(elv) * Math.sin(az), y: Math.sin(elv), z: -Math.cos(elv) * Math.cos(az), az, elv };
   }
+  // Análisis (inventado): cociente medido / esperado de cada tracker a lo largo del día.
+  // Inversor 03-B parado de 11:00 a 13:00; caja de conexión 02-4 baja desde las 09:00 (strings fundidos);
+  // dos trackers del bloque 04 atascados en horizontal; suciedad en las filas 1-2 del bloque 01.
+  const hourOf = a => 6 + a / Math.PI * 13;
+  const idealTilt = a => { const d = sunDir(a); return clamp(-Math.atan2(d.x, d.y), -MAXTILT, MAXTILT); };
+  function devOf(p, a) {
+    if (Math.sin(a) < 0.12) return null;                       // sin sol: sin dato
+    const h = hourOf(a);
+    if (p.bi === 2 && p.r >= 6 && h >= 11 && h < 13) return 0;  // inversor parado
+    if (p.bi === 1 && (p.r === 6 || p.r === 7) && h >= 9) return 0.78;
+    if (p.stuck) return clamp(Math.cos(idealTilt(a)) * 1.02, 0.5, 1);
+    if (p.bi === 0 && p.r <= 1) return 0.93;
+    return 1;
+  }
+  const devColor = v => v == null ? 0x5b6470 : v === 0 ? 0x7f1d1d : v < 0.85 ? 0xef4444 : v < 0.95 ? 0xf59e0b : 0x22c55e;
   const blockMW = (b, a) => 4.8 * b.f * Math.max(0, Math.sin(a)) ** 1.15;
   const clock = a => { const m = Math.round((6 + a / Math.PI * 13) * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
@@ -78,11 +107,14 @@
     const panels = [];
     BLOCKS.forEach((b, bi) => {
       for (let r = 0; r < ROWS; r++) for (let s = 0; s < 2; s++)
-        panels.push({ x: b.cx - HALF_W + PITCH / 2 + r * PITCH, z: b.cz - 15 + s * 30, bi });
+        panels.push({ x: b.cx - HALF_W + PITCH / 2 + r * PITCH, z: b.cz - 15 + s * 30, bi, r, s, stuck: bi === 3 && (r === 9 || r === 10) && s === 1 });
     });
     const pMat = new T.MeshStandardMaterial({ map: panelTexture(T), color: 0xffffff, metalness: 0.45, roughness: 0.3 });
     const pMesh = new T.InstancedMesh(new T.BoxGeometry(2.3, 0.07, SEG), pMat, panels.length);
     pMesh.castShadow = true; pMesh.receiveShadow = true;
+    const aMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.1 });   // análisis: color plano por desviación
+    const C = new T.Color(1, 1, 1);
+    panels.forEach((_, i) => pMesh.setColorAt(i, C));
     const tMesh = new T.InstancedMesh(new T.CylinderGeometry(0.09, 0.09, SEG + 0.6, 6).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.6, roughness: 0.5 }), panels.length);
     const posts = panels.length * 5;
     const postMesh = new T.InstancedMesh(new T.CylinderGeometry(0.1, 0.1, PIVOT, 6), new T.MeshStandardMaterial({ color: 0x8b9096, metalness: 0.5, roughness: 0.6 }), posts);
@@ -94,16 +126,43 @@
       for (let j = 0; j < 5; j++) { M.makeTranslation(p.x, PIVOT / 2, p.z - SEG / 2 + 1 + j * (SEG - 2) / 4); postMesh.setMatrixAt(k++, M); }
     });
     scene.add(pMesh, tMesh, postMesh);
+    const Q0 = new T.Quaternion();
     const setTilt = th => {
       Q.setFromAxisAngle(Z, th);
-      panels.forEach((p, i) => { P.set(p.x, PIVOT + 0.08, p.z); M.compose(P, Q, S); pMesh.setMatrixAt(i, M); });
+      panels.forEach((p, i) => { P.set(p.x, PIVOT + 0.08, p.z); M.compose(P, p.stuck ? Q0 : Q, S); pMesh.setMatrixAt(i, M); });
       pMesh.instanceMatrix.needsUpdate = true;
     };
 
     // casetas de inversores y subestación
     const boxMat = new T.MeshStandardMaterial({ color: 0xe3e6ea, roughness: 0.7 });
     const box = (x, z, w, h, d, mat = boxMat) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
-    BLOCKS.forEach(b => { b.inv = new T.Vector3(b.cx, 2.6, b.cz > 0 ? 2 : -2); box(b.cx, b.inv.z, 4.5, 2.6, 2.4); });
+    const invs = [], cbs = [];
+    BLOCKS.forEach((b, bi) => {
+      const z = b.cz > 0 ? 2 : -2;
+      ['A', 'B'].forEach((side, j) => {
+        const x = b.cx + (j ? 16.5 : -16.5), mat = boxMat.clone();
+        invs.push({ id: 'INV ' + b.id + '-' + side, bi, rows: j ? [6, 11] : [0, 5], mesh: box(x, z, 4.5, 2.6, 2.4, mat), pos: new T.Vector3(x, 2.6, z) });
+      });
+      b.inv = invs[invs.length - 1].pos;                       // el B de cada bloque
+      for (let k2 = 0; k2 < 6; k2++) {
+        const x = b.cx - HALF_W + PITCH * (2 * k2 + 1), mat = new T.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.6 });
+        cbs.push({ id: 'CB ' + b.id + '-' + (k2 + 1), bi, rows: [2 * k2, 2 * k2 + 1], mesh: box(x, b.cz, 1.1, 1.5, 0.8, mat), pos: new T.Vector3(x, 1.5, b.cz) });
+      }
+    });
+    const invBase = new T.Color(0xe3e6ea), cbBase = new T.Color(0x9aa1a8);
+    const meanDev = (bi, rows, a) => { let s = 0, n = 0; panels.forEach(p => { if (p.bi === bi && p.r >= rows[0] && p.r <= rows[rows.length - 1]) { const v = devOf(p, a); if (v == null) { n = -1e9; } else { s += v; n++; } } }); return n > 0 ? s / n : null; };
+    let anaOn = false;
+    function setAnalysis(on, a) {
+      if (on !== anaOn) {
+        anaOn = on; pMesh.material = on ? aMat : pMat;
+        if (!on) { C.set(0xffffff); panels.forEach((_, i) => pMesh.setColorAt(i, C)); pMesh.instanceColor.needsUpdate = true;
+          invs.forEach(v => { v.mesh.material.color.copy(invBase); v.mesh.material.emissive.set(0); }); cbs.forEach(c => { c.mesh.material.color.copy(cbBase); c.mesh.material.emissive.set(0); }); }
+      }
+      if (!on) return;
+      panels.forEach((p, i) => { C.set(devColor(devOf(p, a))); pMesh.setColorAt(i, C); });
+      pMesh.instanceColor.needsUpdate = true;
+      [...invs, ...cbs].forEach(e => { e.dev = meanDev(e.bi, e.rows, a); const c = devColor(e.dev); e.mesh.material.color.set(c); e.mesh.material.emissive.set(c).multiplyScalar(0.35); });
+    }
     box(0, -118, 30, 0.4, 22, new T.MeshStandardMaterial({ color: 0x9a9a92, roughness: 1 }));
     [-8, 0, 8].forEach(x => box(x, -120, 4, 4.5, 4, new T.MeshStandardMaterial({ color: 0x8e979f, metalness: 0.4, roughness: 0.5 })));
     box(10, -110, 8, 3.2, 5);
@@ -147,7 +206,29 @@
       setTilt(clamp(-Math.atan2(d.x, d.y), -MAXTILT, MAXTILT));
       return d;
     }
-    return { scene, setSun, heat };
+    // pasto: matas bajo las filas; solo se ven en la toma de vegetación y crecen según el bloque
+    const tufts = [];
+    let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    BLOCKS.forEach((b, bi) => { for (let i = 0; i < (small ? 380 : 650); i++) tufts.push({ bi, x: b.cx - HALF_W + rr() * HALF_W * 2, z: b.cz - HALF_D + rr() * HALF_D * 2, k: 0.6 + rr() * 0.8, ry: rr() * 6.28 }); });
+    const grass = new T.InstancedMesh(new T.ConeGeometry(1.15, 1, 5).translate(0, 0.5, 0), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), tufts.length);
+    grass.visible = false; scene.add(grass);
+    const GC = new T.Color(), Y = new T.Vector3(0, 1, 0), QG = new T.Quaternion(), SG = new T.Vector3();
+    const low = new T.Color(0x5f8a2e), mid = new T.Color(0x8fc23c), high = new T.Color(0xe2c94a);
+    function setGrass(on, u) {
+      grass.visible = on; if (!on) return;
+      tufts.forEach((g, i) => {
+        const cm = 6 + VEG[g.bi].g * u;                        // altura del bloque en esa semana
+        const h = Math.max(0.05, cm / 100 * g.k * 3);         // un poco exagerado para que se vea desde el dron
+        QG.setFromAxisAngle(Y, g.ry); M.compose(P.set(g.x, 0, g.z), QG, SG.set(1, h, 1)); grass.setMatrixAt(i, M);
+        GC.copy(low).lerp(cm > 30 ? high : mid, Math.min(1, cm / 45)); grass.setColorAt(i, GC);
+      });
+      grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true;
+    }
+    // almacén de repuestos: dos contenedores junto a la subestación
+    const contA = new T.MeshStandardMaterial({ color: 0x3d6f8f, roughness: 0.6, metalness: 0.3 }), contB = new T.MeshStandardMaterial({ color: 0x8f5a3d, roughness: 0.6, metalness: 0.3 });
+    box(-31, -108, 12, 2.6, 2.4, contA); box(-15, -108, 12, 2.6, 2.4, contB);
+    const stores = { A: new T.Vector3(-31, 3.4, -108), B: new T.Vector3(-15, 3.4, -108) };
+    return { scene, setSun, heat, setAnalysis, panels, invs, cbs, setGrass, stores };
   }
 
   function shotPose(k, u, aspect, a) {
@@ -160,6 +241,18 @@
       // dentro del pasillo, mirando a lo largo de las filas: se ve cómo giran y el sol encima
       const b = BLOCKS[3], x = b.cx, z = b.cz + 34 - u * 22, yaw = clamp(sunDir(a).az * 0.5, -0.45, 0.45), pitch = 0.13;
       return { pos: [x, 6.2, z], tgt: [x + Math.sin(yaw) * 50, 6.2 + Math.tan(pitch) * 50, z - Math.cos(yaw) * 50], fov: aspect < 1.2 ? 76 : 66 };
+    }
+    if (k === 4) {                           // dron bajo sobre el bloque 02, donde más crece el pasto
+      const b = BLOCKS[1], ang = -0.45 + u * 0.45, r = (46 - u * 8) * (aspect < 1.2 ? 1.35 : 1);
+      return { pos: [b.cx + Math.sin(ang) * r, 15 - u * 3, b.cz + Math.cos(ang) * r], tgt: [b.cx - 2, 0, b.cz - 6], fov: 52 };
+    }
+    if (k === 5) {                           // vuelta lenta alrededor de los contenedores de repuestos
+      const ang = 1.2 + u * 0.5, r = (30 - u * 4) * (aspect < 1.2 ? 1.5 : 1);
+      return { pos: [-23 + Math.cos(ang) * r, 11, -108 + Math.sin(ang) * r], tgt: [-23 + (aspect < 1.2 ? 0 : 9), 1, -108], fov: 50 };
+    }
+    if (k === 3) {
+      const fov = 40, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(78 / t, 90 / (t * aspect)) * (aspect < 1.2 ? 1.22 : 1.22), dz = aspect < 1.2 ? 58 : 10;
+      return { pos: [-6 + u * 12, h, h * 0.3 + dz], tgt: [0, 0, dz], fov };
     }
     // mapa casi cenital, norte arriba; en vertical la planta sube para dejar sitio al panel de abajo
     const fov = 42, t = Math.tan(fov / 2 * Math.PI / 180), h = Math.max(80 / t, 92 / (t * aspect)) * (1.08 - u * 0.06) * (aspect < 1.2 ? 1.12 : 1);
@@ -179,13 +272,13 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    const { scene, setSun, heat } = buildScene(T, small);
+    const { scene, setSun, heat, setAnalysis, panels, invs, cbs, setGrass, stores } = buildScene(T, small);
     const camera = new T.PerspectiveCamera(45, 16 / 9, 0.5, 2000);
 
     // capa HTML: pestañas, hora, rótulo, etiquetas del mapa, panel de generación
     root.classList.add('hd');
     root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', 'HeliOS 3D animation of an example solar plant: drone view, trackers following the sun, and a map with generation by block');
+    root.setAttribute('aria-label', 'HeliOS 3D animation of an example solar plant: drone view, trackers following the sun, a map with generation by block, and an analysis view that colours every inverter, combiner box and tracker by its deviation through the day');
     const tabs = el('div', 'hd-tabs'); tabs.setAttribute('role', 'tablist');
     const btns = SHOTS.map((s, i) => { const b = el('button', null, s.tab); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => go(i)); tabs.append(b); return b; });
     const clk = el('div', 'hd-clock', '06:00');
@@ -198,8 +291,43 @@
     spark.setAttribute('viewBox', '0 0 120 36'); spark.setAttribute('aria-hidden', 'true');
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); spark.append(line);
     panel.append(el('span', null, 'Plant output'), pv, spark, el('small', null, 'Example · made-up data'));
+    // análisis: etiquetas de lo que se sale de lo normal y panel con conteos y la franja del día
+    const stuckPos = new T.Vector3(BLOCKS[3].cx - HALF_W + PITCH / 2 + 9.5 * PITCH, 3, BLOCKS[3].cz + 15);
+    const soilPos = new T.Vector3(BLOCKS[0].cx - HALF_W + PITCH, 3, BLOCKS[0].cz);
+    const AL = [
+      { pos: invs.find(v => v.id === 'INV 03-B').pos, text: a => { const h = hourOf(a); return h >= 11 && h < 13 ? ['INV 03-B', 'stopped', 'bad'] : null; } },
+      { pos: cbs.find(c => c.id === 'CB 02-4').pos, text: a => hourOf(a) >= 9 && Math.sin(a) >= 0.12 ? ['Combiner box 02-4', '78 % · 2 strings down', 'bad'] : null },
+      { pos: stuckPos, text: a => { const v = devOf({ stuck: true }, a); return v != null && v < 0.95 ? ['Trackers 04-10, 04-11', 'stuck flat · ' + Math.round(v * 100) + ' %', v < 0.85 ? 'bad' : 'warn'] : null; } },
+      { pos: soilPos, text: a => Math.sin(a) >= 0.12 ? ['Rows 01-1, 01-2', 'soiling · 93 %', 'warn'] : null },
+    ].map(o => { const l = el('div', 'hd-label hd-al'); l.append(el('span'), el('b')); return Object.assign(o, { l }); });
+    const ana = el('div', 'hd-ana');
+    const cnt = (label) => { const r = el('div', 'hd-ana-row'); const v = el('b', null, '0'); r.append(el('span', null, label), v); ana.append(r); return v; };
+    ana.append(el('span', 'hd-ana-t', 'Below 85 % now'));
+    const nInv = cnt('Inverters'), nCb = cnt('Combiner boxes'), nTrk = cnt('Trackers off setpoint');
+    const strip = el('div', 'hd-strip'); const cells = [];
+    for (let j = 0; j < 26; j++) { const c = el('i'); strip.append(c); cells.push(c); }
+    const cur = el('em'); strip.append(cur);
+    const leg = el('div', 'hd-leg'); [['ok', '≥ 95 %'], ['warn', '85–95 %'], ['bad', '< 85 %'], ['stop', 'stopped']].forEach(([c, t]) => { const s = el('span', c, t); leg.append(s); });
+    ana.append(el('span', 'hd-ana-s', 'Plant, 06:00 → 19:00'), strip, leg, el('small', null, 'Example · made-up data'));
+    const plantDev = a => { let s = 0, n = 0; panels.forEach(p => { const v = devOf(p, a); if (v != null) { s += v; n++; } }); return n ? s / n : null; };
+    const cls = v => v == null ? 'na' : v === 0 ? 'stop' : v < 0.85 ? 'bad' : v < 0.95 ? 'warn' : 'ok';
+    // vegetación: etiqueta por bloque y panel con barras y la orden de corte
+    const vlabels = VEG.map(v => { const l = el('div', 'hd-label hd-vl'); l.append(el('span', null, 'Block ' + BLOCKS[v.bi].id), el('b')); return l; });
+    const veg = el('div', 'hd-side hd-veg');
+    veg.append(el('span', 'hd-ana-t', 'Grass height · 30 cm starts to shade'));
+    const vbars = VEG.map(v => { const r = el('div', 'hd-vrow'); const bar = el('i'); const val = el('b'); const tr = el('span', 'hd-vtrack'); tr.append(bar, el('em')); r.append(el('span', null, 'Block ' + BLOCKS[v.bi].id), tr, val); veg.append(r); return { bar, val, r }; });
+    const vwo = el('div', 'hd-wo'); vwo.append(el('b', null, 'WO-1051 · Mow block 02'), el('span', null, 'Planned for Tuesday · before it shades the modules'));
+    veg.append(vwo, el('small', null, 'Example · made-up data'));
+    // inventario: tabla de repuestos y una orden que los consume
+    const inv = el('div', 'hd-side hd-inv');
+    inv.append(el('span', 'hd-ana-t', 'Spare parts · Stores A and B'));
+    const tb = el('table'); const thr = el('tr'); ['Part', 'Store', 'Stock', 'Min'].forEach(h => thr.append(el('th', null, h))); tb.append(thr);
+    const irows = INV.map(it => { const tr = el('tr'); const st = el('td', 'n'); tr.append(el('td', null, it.part), el('td', null, it.store), st, el('td', 'n', String(it.min))); tb.append(tr); return { tr, st, it }; });
+    const iwo = el('div', 'hd-wo'); const iwoT = el('span'); iwo.append(el('b', null, 'WO-1043 used 2 × fuse 15 A · WO-1047 used 1 × IGBT, 2 × fan'), iwoT);
+    inv.append(tb, iwo, el('small', null, 'Example · made-up data'));
+    const slabels = Object.entries(stores).map(([k2, pos]) => { const l = el('div', 'hd-label hd-sl'); l.append(el('span', null, 'Store ' + k2), el('b', null, k2 === 'A' ? 'Electrical' : 'Mechanical')); return { l, pos }; });
     const dip = el('div', 'hd-dip');
-    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, dip);
+    root.append(canvas, tabs, clk, cap, prog, ...labels, alarm, panel, ...AL.map(o => o.l), ana, ...vlabels, veg, inv, ...slabels.map(s => s.l), dip);
     fallback && fallback.remove();
 
     let shot = 0, t0 = performance.now(), running = false, raf = 0, W = 1, H = 1;
@@ -215,6 +343,9 @@
       btns.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
       capT.textContent = SHOTS[i].cap;
       root.classList.toggle('map', i === 2);
+      root.classList.toggle('ana', i === 3);
+      root.classList.toggle('veg', i === 4);
+      root.classList.toggle('inv', i === 5);
     }
     function go(i) { shot = i; t0 = performance.now() - (calm ? SHOTS[i].dur * 0.6 : 0); select(i); if (!running) frame(performance.now(), true); }
 
@@ -246,7 +377,50 @@
         const pts = []; for (let j = 0; j <= 40; j++) { const aa = a * j / 40, v = BLOCKS.reduce((t, b) => t + blockMW(b, aa), 0); pts.push((j * 3).toFixed(1) + ',' + (34 - v / 19.5 * 32).toFixed(1)); }
         line.setAttribute('points', pts.join(' '));
       }
-      clk.textContent = clock(a);
+      // análisis
+      const onAna = shot === 3;
+      setAnalysis(onAna, a);
+      if (onAna) {
+        AL.forEach(o => {
+          const t = o.text(a); o.l.classList.toggle('on', !!t);
+          if (!t) return;
+          o.l.firstChild.textContent = t[0]; o.l.lastChild.textContent = t[1]; o.l.dataset.k = t[2];
+          V.copy(o.pos).project(camera); o.l.style.left = ((V.x + 1) / 2 * 100) + '%'; o.l.style.top = ((1 - V.y) / 2 * 100) + '%';
+        });
+        nInv.textContent = invs.filter(v => v.dev != null && v.dev < 0.85).length + ' / ' + invs.length;
+        nCb.textContent = cbs.filter(c => c.dev != null && c.dev < 0.85).length + ' / ' + cbs.length;
+        const st = devOf({ stuck: true }, a); nTrk.textContent = (st != null && Math.abs(idealTilt(a)) > 5 * Math.PI / 180 ? 2 : 0) + ' / ' + panels.length;
+        const hNow = hourOf(a);
+        cells.forEach((c, j) => { const h = 6 + j * 0.5 + 0.25; c.className = h <= hNow ? cls(plantDev((h - 6) / 13 * Math.PI)) : ''; });
+        cur.style.left = clamp((hNow - 6) / 13 * 100, 0, 100) + '%';
+      }
+      // vegetación: 6 semanas en la toma
+      const onVeg = shot === 4;
+      setGrass(onVeg, u);
+      if (onVeg) {
+        VEG.forEach((v, i) => {
+          const cm = Math.round(6 + v.g * u), bad = cm >= 30;
+          vbars[i].bar.style.width = Math.min(100, cm / 55 * 100) + '%'; vbars[i].val.textContent = cm + ' cm'; vbars[i].r.classList.toggle('bad', bad);
+          const l = vlabels[i]; l.lastChild.textContent = cm + ' cm' + (bad ? ' · mow' : ''); l.classList.toggle('bad', bad);
+          const b = BLOCKS[v.bi]; V.set(b.cx, 3, b.cz).project(camera);
+          const vis = V.z < 1 && Math.abs(V.x) < 0.95 && Math.abs(V.y) < 0.9; l.style.display = vis ? '' : 'none';
+          l.style.left = ((V.x + 1) / 2 * 100) + '%'; l.style.top = ((1 - V.y) / 2 * 100) + '%';
+        });
+        vwo.classList.toggle('on', u > 0.62);
+      }
+      // inventario: la orden consume repuestos a mitad de la toma
+      const onInv = shot === 5;
+      if (onInv) {
+        const used = u > 0.4;
+        irows.forEach(r => {
+          const n = r.it.stock - (used ? r.it.use : 0), lowS = n <= r.it.min;
+          r.st.textContent = String(n); r.tr.classList.toggle('used', used && r.it.use > 0); r.tr.classList.toggle('low', lowS);
+        });
+        iwo.classList.toggle('on', used);
+        iwoT.textContent = u > 0.7 ? 'Reorder suggested: IGBT module, inverter fan, fuse 15 A' : 'Stock updated on close';
+        slabels.forEach(s => { V.copy(s.pos).project(camera); s.l.style.left = ((V.x + 1) / 2 * 100) + '%'; s.l.style.top = ((1 - V.y) / 2 * 100) + '%'; });
+      }
+      clk.textContent = onVeg ? 'Week ' + (1 + Math.min(5, Math.floor(u * 6))) : clock(a);
       progI.style.width = (u * 100) + '%';
       dip.style.opacity = still || calm ? 0 : String(clamp(1 - Math.min(el_, S.dur - el_) / 260, 0, 1));
       renderer.render(scene, camera);

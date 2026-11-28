@@ -50,10 +50,6 @@
     <div class="hero-copy">
       <h1>Everything your solar farm needs to <span class="sun-text">find and fix lost energy</span>.</h1>
       <p class="lede">Data analysis, thermal inspection, an AI agent and O&amp;M software for utility-scale solar.</p>
-      <div class="ctas">
-        <a class="btn solar" href="#contact">Request a quote
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div>
     </div>
   </header>
 
@@ -140,36 +136,11 @@
 
   <!-- CONTACTO / PRESUPUESTO -->
   <section id="contact" class="wrap">
-    <div class="contact glass">
-      <div class="halo" aria-hidden="true"></div>
-      <div class="contact-copy">
-        <span class="eyebrow">Request a quote</span>
-        <h2>Tell us about your plant.</h2>
-        <p class="lede">We'll reply within 2 business days.</p>
+    <!-- Asistente de presupuesto: conversación guiada; el resumen llega a hello@solarai.com.au vía FormSubmit (la primera solicitud dispara un correo de activación) -->
+    <div class="qchat-wrap">
+      <div class="qchat" data-endpoint="https://formsubmit.co/ajax/hello@solarai.com.au">
+        <noscript><p>Email us at <a href="mailto:hello@solarai.com.au">hello@solarai.com.au</a> and we'll reply within 2 business days.</p></noscript>
       </div>
-      <!-- Las solicitudes llegan a hello@solarai.com.au vía FormSubmit (la primera dispara un correo de activación) -->
-      <form id="quote" novalidate data-endpoint="https://formsubmit.co/ajax/hello@solarai.com.au">
-        <input type="hidden" name="_subject" value="New SolarAI Analytics quote request">
-        <input type="hidden" name="_template" value="table">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-        <div class="row">
-          <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
-          <label for="f-email">Work email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-        </div>
-        <label for="f-interest">Quote for
-          <select id="f-interest" name="interest">
-            <option value="analysis">Data analysis</option>
-            <option value="termosolar">TermoSolar (thermal inspection)</option>
-            <option value="apollo">Apollo (AI agent)</option>
-            <option value="helios">HeliOS (O&amp;M platform)</option>
-            <option value="all" selected>Several of them / not sure yet</option>
-          </select></label>
-        <label for="f-msg">What do you need?<textarea id="f-msg" name="message" placeholder="For example: a thermal inspection of 80 MW, or an analysis of last quarter's losses"></textarea></label>
-        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
-          <button class="btn solar" type="submit">Request a quote</button>
-          <span class="form-msg" id="f-out" role="status" aria-live="polite"></span>
-        </div>
-      </form>
     </div>
   </section>
 </main>
@@ -184,6 +155,7 @@
 <script src="assets/apollo-flow.js" defer></script>
 <script src="assets/termosolar-demo.js" defer></script>
 <script src="assets/helios-demo.js" defer></script>
+<script src="assets/quote-chat.js" defer></script>
 <script>
 /* Reflejo del cristal: sigue al puntero (solo con ratón) */
 document.addEventListener('pointermove', e => {
@@ -196,7 +168,7 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 
 /* Carrusel de productos: la pista se desplaza con scroll-snap (deslizar con el dedo funciona solo);
-   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s (27 s en Apollo y 21 s en HeliOS, para ver sus animaciones enteras), que se detiene
+   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s (27 s en Apollo y 32 s en HeliOS, para ver sus animaciones enteras), que se detiene
    al pasar el ratón, al tocar, con el foco dentro o con «reducir movimiento». */
 (() => {
   const track = document.getElementById('carTrack');
@@ -233,7 +205,7 @@ document.addEventListener('pointermove', e => {
   });
 
   const stop = () => { clearTimeout(timer); timer = null; };
-  const restart = () => { stop(); if (!calm && !held && visible) timer = setTimeout(() => go(cur + 1), cur === 3 ? 21000 : cur === 2 ? 27000 : 11000); };
+  const restart = () => { stop(); if (!calm && !held && visible) timer = setTimeout(() => go(cur + 1), cur === 3 ? 32000 : cur === 2 ? 27000 : 11000); };
   const hold = v => { held = v; restart(); };
   const box = track.closest('.carousel');
   box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });
@@ -247,28 +219,6 @@ document.addEventListener('pointermove', e => {
   mark(0);
 })();
 
-/* Formulario de presupuesto. ?product=termosolar (desde una página de producto) preselecciona el producto. */
-(() => {
-  const form = document.getElementById('quote'), msg = document.getElementById('f-out'), sel = document.getElementById('f-interest');
-  const want = new URLSearchParams(location.search).get('product');
-  if (want && [...sel.options].some(o => o.value === want)) sel.value = want;
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    msg.className = 'form-msg';
-    const bad = [...form.querySelectorAll('[required]')].find(el => !el.value.trim() || !el.checkValidity());
-    if (bad) { msg.classList.add('warn'); msg.textContent = bad.type === 'email' ? 'Check the email address: it needs an @ and a domain.' : `Missing: ${bad.closest('label').firstChild.textContent.trim()}.`; bad.focus(); return; }
-    const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true; msg.textContent = 'Sending…';
-    try {
-      const r = await fetch(form.dataset.endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || String(data.success) === 'false') throw new Error(data.message || r.status);   // FormSubmit responde 200 con success "false" si falla
-      form.reset(); msg.textContent = 'Thanks. We will reply within 2 business days.';
-    } catch {
-      msg.classList.add('warn'); msg.textContent = 'Could not send. Try again or email hello@solarai.com.au.';
-    } finally { btn.disabled = false; }
-  });
-})();
 </script>
 </body>
 </html>
