@@ -206,6 +206,9 @@ document.addEventListener('pointermove', e => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, timer = null, held = false, visible = false;
 
+  // en móvil las diapositivas tienen alturas distintas: la pista toma la altura de la que se ve, sin hueco debajo
+  const narrow = matchMedia('(max-width: 980px)');
+  const fit = () => { track.style.height = narrow.matches ? slides[cur].offsetHeight + 'px' : ''; };
   const go = (i, smooth = true) => {
     cur = (i + slides.length) % slides.length;
     track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: smooth && !calm ? 'smooth' : 'auto' });
@@ -215,6 +218,7 @@ document.addEventListener('pointermove', e => {
     tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
     slides.forEach((s, k) => s.toggleAttribute('inert', k !== i));
+    fit();
     restart();
   };
   // qué diapositiva está a la vista (también cuando se desliza a mano)
@@ -239,7 +243,7 @@ document.addEventListener('pointermove', e => {
   box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hold(false); });
   // solo avanza mientras el carrusel está en pantalla
   new IntersectionObserver(es => { visible = es[0].isIntersecting; mark(cur); restart(); }, { threshold: 0.3 }).observe(box);
-  addEventListener('resize', () => go(cur, false));
+  addEventListener('resize', () => { go(cur, false); fit(); });
   mark(0);
 })();
 

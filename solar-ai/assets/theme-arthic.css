@@ -92,3 +92,34 @@ footer .bar{box-shadow:inset 0 1px 0 var(--line)}
 .about-card,.statement{color:var(--ink)}
 .p-hero .sub,.p-hero .sub span{color:var(--mist);text-shadow:none}
 .p-hero .sub b{color:var(--ink)}
+
+/* ===== Portada más armónica: todo centrado como las páginas de producto, el mismo aire entre secciones
+   y etiquetas en el estilo de Arthic ("// texto"). ===== */
+.hero.hero-solo{padding-block:clamp(56px,9vh,104px) 8px;justify-items:center;text-align:center}
+.hero.hero-solo .hero-copy{max-width:920px;justify-items:center;gap:22px;margin-inline:auto}
+.hero.hero-solo h1{font-size:clamp(2.3rem,5vw,4.1rem);line-height:1.02}
+.hero.hero-solo .lede{max-width:52ch;margin:0 auto;font-size:clamp(1.02rem,1.3vw,1.2rem)}
+.hero.hero-solo .ctas{justify-content:center}
+#products{padding-block:clamp(40px,6vh,64px) clamp(32px,5vh,56px)}
+.car-head{position:relative;justify-content:center}
+.car-arrows{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.slide{padding:clamp(20px,2.6vw,32px)}
+#contact{padding-block:clamp(32px,5vh,56px) clamp(56px,9vh,96px)}
+.eyebrow{font:400 .78rem var(--f-mono);letter-spacing:0;text-transform:none;color:var(--mist)}
+.eyebrow::before{content:"// "}
+.brand small{letter-spacing:.06em}
+footer{padding-block:24px 48px}
+@media (max-width:760px){
+  .hero.hero-solo{padding-block:40px 0}
+  .hero.hero-solo h1{font-size:clamp(2rem,9vw,2.6rem)}
+  #products{padding-block:32px 24px}
+  .car-head{justify-content:flex-start}
+}
+@media (max-width:980px){
+  .slide{min-height:0;align-content:start;gap:20px}
+  .slide-copy{justify-items:center;text-align:center}
+  .slide-copy .btn{justify-self:center}
+  .slide .pb{justify-content:center}
+}
+@media (max-width:980px){.slide{align-self:start}}
+@media (max-width:980px){.car-track{align-items:start;transition:height .35s ease}}
