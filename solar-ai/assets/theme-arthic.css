@@ -1,0 +1,94 @@
+/* ===== Estilo Arthic (28-11-2026): fondo blanco con manchas grises suaves, letra Inter Tight apretada,
+   tarjetas de vidrio blanco y acentos en negro. Las animaciones (.stage) quedan como pantallas negras.
+   Va después de site.css y suite.css para pisarlos; quitar este archivo vuelve al estilo anterior. ===== */
+:root{
+  color-scheme:light;
+  --night:#FFFFFF; --ink:#0B0B0C; --mist:#55575C;
+  --sun:#0B0B0C; --ember:#6B6E75; --tracker:#0B0B0C;
+  --glass-1:rgba(255,255,255,.66); --glass-2:rgba(255,255,255,.66); --glass-base:rgba(255,255,255,.4);
+  --rim:rgba(11,11,12,.10); --rim-soft:rgba(11,11,12,.08); --shade:rgba(11,11,12,.28);
+  --line:rgba(11,11,12,.10); --glass-b:rgba(255,255,255,.95);
+  --f-display:"Inter Tight","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter Tight","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Azeret Mono",ui-monospace,Consolas,monospace;
+  --r-lg:22px; --r-md:16px;
+}
+html{background:#fff}
+body{background:transparent;color:var(--ink)}
+body::before{background:#fff}
+::selection{background:#0B0B0C;color:#fff}
+:focus-visible{outline-color:#0B0B0C}
+
+/* fondo: sin orbes de color; manchas grises suaves y fijas */
+.sky{background:#fff}
+.orb,.grain{display:none}
+.sky::before{content:"";position:absolute;inset:-10%;filter:blur(30px);background:
+  radial-gradient(42% 30% at 92% 6%,rgba(11,11,12,.22),transparent 70%),
+  radial-gradient(46% 34% at 0% 40%,rgba(11,11,12,.15),transparent 70%),
+  radial-gradient(44% 30% at 90% 80%,rgba(11,11,12,.17),transparent 70%),
+  radial-gradient(36% 26% at 24% 104%,rgba(11,11,12,.10),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.sky::before{animation:arblobs 18s ease-in-out infinite alternate}}
+@keyframes arblobs{to{transform:translate3d(-3%,2%,0) scale(1.05)}}
+
+/* tipografía: titulares en 600, muy apretados; el resaltado pasa de negro a gris */
+h1,h2,h3{font-weight:600;letter-spacing:-.045em;color:var(--ink)}
+h1{line-height:1.02}
+.sun-text{background:linear-gradient(90deg,#0B0B0C,#7A7C82);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
+.lede,.slide-copy p,.quote p,.feat span,.about-card p{color:var(--mist);text-shadow:none}
+.eyebrow,.nav ul a,.twin header{text-shadow:none}
+.eyebrow,.tag{color:var(--mist)}
+.slide .pb{font-weight:600;letter-spacing:-.035em}
+.slide .pb em,.p-hero .sub b em{color:var(--mist)}
+
+/* vidrio blanco */
+.glass{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 34px -16px rgba(11,11,12,.28)}
+.glass::before{background:none}
+.glass::after{background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.6),transparent 60%)}
+
+/* barra superior */
+.nav .bar{background:rgba(255,255,255,.72)}
+.brand,.brand span{color:var(--ink);font-weight:600;letter-spacing:-.03em}
+.nav ul a{color:var(--mist);font-weight:500}
+.nav ul a:hover{color:var(--ink);background:rgba(11,11,12,.05)}
+.nav ul a[aria-current="page"]{color:var(--ink);background:#fff;box-shadow:0 2px 12px -4px rgba(11,11,12,.22)}
+
+/* botones: negro sólido el principal, vidrio blanco los demás */
+.btn{font-weight:600}
+.btn.solar{color:#fff;background:#0B0B0C;box-shadow:0 8px 22px -10px rgba(11,11,12,.6)}
+.btn.clear{color:var(--ink);background:rgba(255,255,255,.95);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px -8px rgba(11,11,12,.3)}
+.chip{color:var(--mist)}
+.chip b{background:#0B0B0C;color:#fff}
+
+/* carrusel */
+.car-tabs{background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px var(--line)}
+.car-tabs button{color:var(--mist)}
+.car-tabs button[aria-selected="true"]{background:#0B0B0C;color:#fff;box-shadow:none}
+.car-btn{color:var(--ink);background:rgba(255,255,255,.95);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px -8px rgba(11,11,12,.3)}
+.car-btn:hover{background:#fff}
+.car-dots i{background:rgba(11,11,12,.16)}
+.car-dots i.on{background:#0B0B0C}
+.ticks li::before,.mod li::before{background:#0B0B0C}
+
+/* las animaciones son pantallas negras: dentro, los colores de siempre */
+.stage,.ad,.af,.hd,.tsd{--ink:#eef2f8;--mist:#9aa6bb;--sun:#ffb547;--ember:#ff7a3d;--tracker:#5fd3e6;color:#eef2f8}
+.stage{background:radial-gradient(120% 90% at 20% 0%,#2A2B2F,#0B0B0C 70%);box-shadow:0 18px 50px -20px rgba(11,11,12,.55)}
+.stage :is(h1,h2,h3){color:#eef2f8}
+.credit,.note{color:var(--mist)}
+
+/* formulario */
+input,select,textarea{color:var(--ink);background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px var(--line)}
+input:focus,select:focus,textarea:focus{background:#fff;box-shadow:inset 0 0 0 1.5px #0B0B0C,0 0 0 4px rgba(11,11,12,.08)}
+select option{background:#fff;color:var(--ink)}
+::placeholder{color:#8a8c92}
+
+/* pie */
+footer{color:var(--mist)}
+footer .bar{box-shadow:inset 0 1px 0 var(--line)}
+
+/* restos naranjas fuera de las pantallas */
+.contact .halo{display:none}
+.points .dot,.steps3 li::before,.flow li::before{background:rgba(11,11,12,.06);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.about-card,.statement{color:var(--ink)}
+.p-hero .sub,.p-hero .sub span{color:var(--mist);text-shadow:none}
+.p-hero .sub b{color:var(--ink)}
