@@ -1,7 +1,8 @@
 /* Asistente de presupuesto de SolarAI: una conversación guiada (sin IA ni servidor propio) que pregunta
    qué necesita, el tamaño y el lugar de la planta, nombre y correo, muestra un resumen y lo envía por FormSubmit
    a hello@solarai.com.au (el mismo destino que el formulario anterior).
-   Uso: <div class="qchat" data-endpoint="https://formsubmit.co/ajax/…"></div>. ?product=apollo salta la primera pregunta. */
+   Aparece como un círculo de chat abajo a la derecha en todas las páginas; los botones «Request a quote»
+   (enlaces a #contact) lo abren, y ?product=apollo en el enlace o en la página salta la primera pregunta. */
 (() => {
   'use strict';
   const PRODUCTS = [['analysis', 'Data analysis'], ['termosolar', 'TermoSolar'], ['apollo', 'Apollo'], ['helios', 'HeliOS'], ['all', 'Not sure yet']];
@@ -18,12 +19,16 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-  function mount(root) {
-    const endpoint = root.dataset.endpoint;
+  const ENDPOINT = 'https://formsubmit.co/ajax/hello@solarai.com.au';
+  function mount(root, onClose) {
+    const endpoint = ENDPOINT;
     root.textContent = '';
     const head = el('div', 'qc-head');
     const who = el('div', 'qc-who'); who.append(el('i', 'qc-av'), (() => { const d = el('div'); d.append(el('b', null, 'SolarAI assistant'), el('span', 'qc-on', 'Online · replies in seconds')); return d; })());
-    head.append(who, el('span', 'qc-note', 'We reply within 2 business days'));
+    const x = el('button', 'qc-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close chat');
+    x.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    x.addEventListener('click', onClose);
+    head.append(who, x);
     const log = el('div', 'qc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
     const chips = el('div', 'qc-chips');
     const form = el('form', 'qc-input'); form.noValidate = true;
@@ -65,9 +70,10 @@
       answer(v, v);
     });
 
+    let preset = '';
     async function run() {
       log.textContent = ''; Object.keys(data).forEach(k => data[k] = '');
-      const want = new URLSearchParams(location.search).get('product');
+      const want = preset; preset = '';
       await bot('Hi! I\'m the SolarAI assistant. I\'ll take a few details and send them to our team.');
       if (want && PRODUCTS.some(p => p[0] === want) && want !== 'all') {
         data.interest = want;
@@ -130,11 +136,48 @@
       }
     }
 
-    // empieza cuando el chat se ve (así los mensajes no se escriben a escondidas)
-    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); run().then(() => {}); setTimeout(() => { root.dataset.started = '1'; }, 400); } }, { threshold: 0.3 });
-    io.observe(root);
+    root.dataset.started = '1';
+    let begun = false;
+    // abre el chat: la primera vez empieza la conversación; con producto nuevo, la reinicia con ese producto
+    return {
+      begin(product) {
+        if (!begun) { begun = true; preset = product || ''; run(); }
+        else if (product && product !== data.interest && !resolver?.busy) { preset = product; run(); }
+        setTimeout(() => (input.disabled ? chips.querySelector('button') : input)?.focus({ preventScroll: true }), 350);
+      },
+    };
   }
-
-  const start = () => document.querySelectorAll('.qchat').forEach(mount);
+  // círculo de webchat: botón flotante + ventana
+  function widget() {
+    const fab = el('button', 'qc-fab'); fab.type = 'button'; fab.setAttribute('aria-label', 'Chat with the SolarAI assistant'); fab.setAttribute('aria-expanded', 'false');
+    fab.innerHTML = '<svg class="ic-chat" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="12" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.1" fill="currentColor"/></svg><svg class="ic-x" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const tease = el('button', 'qc-tease'); tease.type = 'button';
+    tease.append(el('span', null, 'Need a quote? I can help.'));
+    const pop = el('div', 'qc-pop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'SolarAI assistant'); pop.hidden = true;
+    const box = el('div', 'qchat'); pop.append(box);
+    document.body.append(pop, tease, fab);
+    const close = () => { pop.hidden = true; document.documentElement.classList.remove('qc-open'); fab.setAttribute('aria-expanded', 'false'); fab.focus({ preventScroll: true }); };
+    const api = mount(box, close);
+    const open = product => {
+      tease.remove();
+      pop.hidden = false; document.documentElement.classList.add('qc-open'); fab.setAttribute('aria-expanded', 'true');
+      api.begin(product);
+    };
+    fab.addEventListener('click', () => (pop.hidden ? open('') : close()));
+    tease.addEventListener('click', () => open(''));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
+    // los botones «Request a quote» abren el chat en vez de ir a un formulario
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href*="#contact"]');
+      if (!a) return;
+      e.preventDefault();
+      open(new URL(a.href, location.href).searchParams.get('product') || '');
+    });
+    // llegó con ?product=…#contact (enlaces antiguos o compartidos): abre directo
+    const q = new URLSearchParams(location.search).get('product');
+    if (location.hash === '#contact') open(q || '');
+    else setTimeout(() => { if (pop.hidden && document.body.contains(tease)) tease.classList.add('on'); }, 6000);
+  }
+  const start = widget;
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();

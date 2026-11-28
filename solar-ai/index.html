@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/suite.css">
 <link rel="stylesheet" href="assets/theme-arthic.css">
 </head>
-<body>
+<body class="one">
 
 <div class="sky" aria-hidden="true"><div class="orb sun"></div><div class="orb cyan"></div><div class="orb violet"></div><div class="grain"></div></div>
 
@@ -135,14 +135,6 @@
   </section>
 
   <!-- CONTACTO / PRESUPUESTO -->
-  <section id="contact" class="wrap">
-    <!-- Asistente de presupuesto: conversación guiada; el resumen llega a hello@solarai.com.au vía FormSubmit (la primera solicitud dispara un correo de activación) -->
-    <div class="qchat-wrap">
-      <div class="qchat" data-endpoint="https://formsubmit.co/ajax/hello@solarai.com.au">
-        <noscript><p>Email us at <a href="mailto:hello@solarai.com.au">hello@solarai.com.au</a> and we'll reply within 2 business days.</p></noscript>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="wrap">
@@ -180,7 +172,8 @@ document.addEventListener('pointermove', e => {
 
   // en móvil las diapositivas tienen alturas distintas: la pista toma la altura de la que se ve, sin hueco debajo
   const narrow = matchMedia('(max-width: 980px)');
-  const fit = () => { track.style.height = narrow.matches ? slides[cur].offsetHeight + 'px' : ''; };
+  // portada de una sola pantalla (body.one): el carrusel llena el alto disponible, no se ajusta a la diapositiva
+  const fit = () => { track.style.height = narrow.matches && !document.body.classList.contains('one') ? slides[cur].offsetHeight + 'px' : ''; };
   const go = (i, smooth = true) => {
     cur = (i + slides.length) % slides.length;
     track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: smooth && !calm ? 'smooth' : 'auto' });
