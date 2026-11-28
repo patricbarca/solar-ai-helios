@@ -49,10 +49,7 @@
       <p class="sub"><svg width="22" height="22" aria-hidden="true"><use href="#tsol"/></svg><b>Termo<em>Solar</em></b><span>Upload your drone's thermal photos. We find the faults and place each one.</span></p>
     </div>
     <figure class="slide-media">
-        <div class="stage">
-          <img src="../assets/termosolar/thermal-faults.jpg" alt="Thermal drone photo of solar panels with five bypass-diode faults and one hotspot boxed by TermoSolar">
-          <div class="float pill"><i></i>6 faults found · 5 bypass diodes, 1 hotspot</div>
-        </div>
+        <div class="stage stage-ts"><div class="ts-demo"><img src="../assets/termosolar/thermal-faults.jpg" alt="Thermal drone photo of solar panels with bypass-diode faults and a hotspot boxed by TermoSolar" style="width:100%;height:100%;object-fit:cover"></div></div>
         <figcaption class="note credit">Thermal image: Roboflow Universe datasets, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>; processed by TermoSolar.</figcaption>
     </figure>
   </header>
@@ -80,6 +77,7 @@
   </div>
 </footer>
 
+<script src="../assets/termosolar-demo.js" defer></script>
 <script>
 document.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;

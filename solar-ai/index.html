@@ -106,10 +106,7 @@
           <a class="btn solar" href="termosolar/">Learn more</a>
         </div>
         <figure class="slide-media">
-          <div class="stage">
-            <img src="assets/termosolar/thermal-faults.jpg" alt="Thermal drone photo of solar panels with five bypass-diode faults and one hotspot boxed by TermoSolar" loading="lazy">
-            <div class="float pill"><i></i>6 faults found · 5 bypass diodes, 1 hotspot</div>
-          </div>
+          <div class="stage stage-ts"><div class="ts-demo"><img src="assets/termosolar/thermal-faults.jpg" alt="Thermal drone photo of solar panels with bypass-diode faults and a hotspot boxed by TermoSolar" style="width:100%;height:100%;object-fit:cover"></div></div>
           <figcaption class="note credit">Thermal image: Roboflow Universe datasets, CC BY 4.0; processed by TermoSolar.</figcaption>
         </figure>
       </article>
@@ -132,7 +129,7 @@
           <a class="btn solar" href="helios/">Learn more</a>
         </div>
         <figure class="slide-media">
-          <div class="stage">
+          <div class="stage stage-video">
             <video id="heliosVideo" src="assets/app/ops-timelapse.mp4" poster="assets/app/ops.jpg" muted loop playsinline preload="none" aria-label="HeliOS replaying a day of a solar farm in 3D"></video>
             <div class="float pill"><i></i>A full day replayed in 3D, from SCADA</div>
           </div>
@@ -187,6 +184,7 @@
 </footer>
 
 <script src="assets/apollo-demo.js" defer></script>
+<script src="assets/termosolar-demo.js" defer></script>
 <script>
 /* Reflejo del cristal: sigue al puntero (solo con ratón) */
 document.addEventListener('pointermove', e => {
@@ -199,7 +197,7 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 
 /* Carrusel de productos: la pista se desplaza con scroll-snap (deslizar con el dedo funciona solo);
-   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 7 s, que se detiene
+   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s, que se detiene
    al pasar el ratón, al tocar, con el foco dentro o con «reducir movimiento». */
 (() => {
   const track = document.getElementById('carTrack');
@@ -232,7 +230,7 @@ document.addEventListener('pointermove', e => {
   });
 
   const stop = () => { clearInterval(timer); timer = null; };
-  const restart = () => { stop(); if (!calm && !held && visible) timer = setInterval(() => go(cur + 1), 7000); };
+  const restart = () => { stop(); if (!calm && !held && visible) timer = setInterval(() => go(cur + 1), 11000); };
   const hold = v => { held = v; restart(); };
   const box = track.closest('.carousel');
   box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });
