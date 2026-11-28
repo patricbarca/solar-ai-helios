@@ -129,10 +129,7 @@
           <a class="btn solar" href="helios/">Learn more</a>
         </div>
         <figure class="slide-media">
-          <div class="stage stage-video">
-            <video id="heliosVideo" src="assets/app/ops-timelapse.mp4" poster="assets/app/ops.jpg" muted loop playsinline preload="none" aria-label="HeliOS replaying a day of a solar farm in 3D"></video>
-            <div class="float pill"><i></i>A full day replayed in 3D, from SCADA</div>
-          </div>
+          <div class="stage stage-3d"><div class="helios-demo"><img src="assets/app/ops.jpg" alt="HeliOS showing a solar farm in 3D" loading="lazy"></div></div>
         </figure>
       </article>
     </div>
@@ -185,6 +182,7 @@
 
 <script src="assets/apollo-demo.js" defer></script>
 <script src="assets/termosolar-demo.js" defer></script>
+<script src="assets/helios-demo.js" defer></script>
 <script>
 /* Reflejo del cristal: sigue al puntero (solo con ratón) */
 document.addEventListener('pointermove', e => {
@@ -197,13 +195,13 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 
 /* Carrusel de productos: la pista se desplaza con scroll-snap (deslizar con el dedo funciona solo);
-   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s, que se detiene
+   flechas, pestañas y teclado mueven a una diapositiva; avance automático cada 11 s (21 s en HeliOS, para ver sus tres tomas), que se detiene
    al pasar el ratón, al tocar, con el foco dentro o con «reducir movimiento». */
 (() => {
   const track = document.getElementById('carTrack');
   if (!track) return;
   const slides = [...track.querySelectorAll('.slide')], tabs = [...document.querySelectorAll('.car-tabs [role=tab]')];
-  const dots = [...document.querySelectorAll('.car-dots i')], video = document.getElementById('heliosVideo');
+  const dots = [...document.querySelectorAll('.car-dots i')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, timer = null, held = false, visible = false;
 
@@ -216,7 +214,7 @@ document.addEventListener('pointermove', e => {
     tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
     slides.forEach((s, k) => s.toggleAttribute('inert', k !== i));
-    if (video) (i === 3 && visible && !calm) ? video.play().catch(() => {}) : video.pause();
+    restart();
   };
   // qué diapositiva está a la vista (también cuando se desliza a mano)
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(slides.indexOf(e.target)); }), { root: track, threshold: 0.6 });
@@ -229,8 +227,8 @@ document.addEventListener('pointermove', e => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); restart(); }
   });
 
-  const stop = () => { clearInterval(timer); timer = null; };
-  const restart = () => { stop(); if (!calm && !held && visible) timer = setInterval(() => go(cur + 1), 11000); };
+  const stop = () => { clearTimeout(timer); timer = null; };
+  const restart = () => { stop(); if (!calm && !held && visible) timer = setTimeout(() => go(cur + 1), cur === 3 ? 21000 : 11000); };
   const hold = v => { held = v; restart(); };
   const box = track.closest('.carousel');
   box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });

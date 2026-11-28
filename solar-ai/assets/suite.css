@@ -315,3 +315,46 @@
 .slide .tsd-count b{font-size:1rem}
 .slide .tsd-rep{position:absolute;right:12px;bottom:12px;max-width:260px}
 @media (max-width:760px){.slide .tsd-photo{width:100%;height:auto}.slide .tsd-rep{left:12px;right:12px;bottom:58px;max-width:none}}
+
+/* HeliOS: animación 3D (dron, trackers, mapa) */
+.stage-3d{--sh:clamp(400px,60vh,580px)}
+@media (max-width:760px){.stage-3d,.p-hero.simple .stage-3d{--sh:440px}}
+.helios-demo{position:absolute;inset:0}
+.helios-demo>img{width:100%;height:100%;object-fit:cover}
+.hd-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hd-tabs{position:absolute;left:14px;top:14px;z-index:3;display:flex;gap:6px}
+.hd-tabs button{font:500 .8rem/1 var(--f-body,'Hanken Grotesk',sans-serif);color:#eef3ff;background:rgba(8,12,22,.66);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 13px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hd-tabs button:hover{border-color:rgba(255,255,255,.4)}
+.hd-tabs button[aria-selected=true]{background:#ffd27a;color:#1b1406;border-color:transparent}
+.hd-tabs button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.hd-clock{position:absolute;right:14px;top:14px;z-index:3;font:500 .82rem/1 var(--f-mono,monospace);color:#fff;background:rgba(8,12,22,.66);border-radius:999px;padding:8px 12px}
+.hd-cap{position:absolute;left:14px;bottom:18px;z-index:3;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(8,12,22,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:.86rem}
+.hd-cap i{width:8px;height:8px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a}
+.hd-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:3}
+.hd-prog i{display:block;height:100%;width:0;background:#ffd27a}
+.hd-label{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;padding:6px 10px;border-radius:10px;background:rgba(8,12,22,.76);color:#fff;font-size:.74rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.hd-label b{font:600 .9rem var(--f-mono,monospace);color:#5eead4}
+.hd-label.low b{color:#fbbf24}
+.hd-alarm{position:absolute;z-index:2;transform:translate(-8px,-50%);display:flex;align-items:center;gap:6px;padding:4px 9px 4px 4px;border-radius:999px;background:rgba(120,53,15,.86);color:#fff;font-size:.7rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.hd-alarm i{width:9px;height:9px;border-radius:50%;background:#fbbf24;animation:hdp 1.2s ease-in-out infinite}
+@keyframes hdp{50%{box-shadow:0 0 0 6px rgba(251,191,36,.25)}}
+.hd-panel{position:absolute;right:14px;top:56px;z-index:3;display:grid;gap:4px;width:150px;padding:12px 14px;border-radius:14px;background:rgba(8,12,22,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:.74rem;opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;pointer-events:none}
+.hd-panel b{font:600 1.15rem var(--f-mono,monospace)}
+.hd-panel svg{width:100%;height:34px}
+.hd-panel polyline{fill:none;stroke:#ffd27a;stroke-width:2;stroke-linejoin:round}
+.hd-panel small{color:rgba(255,255,255,.6);font-size:.66rem}
+.hd.map .hd-label,.hd.map .hd-alarm{opacity:1}
+.hd.map .hd-panel{opacity:1;transform:none}
+.hd-dip{position:absolute;inset:0;z-index:4;background:#05070e;opacity:0;pointer-events:none}
+@media (max-width:560px){
+  .hd-tabs{left:10px;top:10px;gap:4px}.hd-tabs button{font-size:.72rem;padding:7px 10px}
+  .hd-clock{right:10px;top:10px;font-size:.72rem;padding:7px 9px}
+  .hd-cap{left:10px;right:10px;bottom:14px;font-size:.76rem}
+  .hd-panel{right:10px;top:46px;width:128px;padding:9px 11px}
+  .hd-label{font-size:.64rem;padding:4px 7px}.hd-label b{font-size:.76rem}
+  .hd-alarm{font-size:.62rem}
+}
+@media (max-width:560px){
+  .hd-panel{top:auto;left:10px;right:10px;bottom:60px;width:auto;grid-template-columns:auto auto 1fr;align-items:center;gap:2px 10px;padding:8px 12px}
+  .hd-panel b{font-size:1rem}.hd-panel svg{height:26px}.hd-panel small{grid-column:1/-1}
+}
